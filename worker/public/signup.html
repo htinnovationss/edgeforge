@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Create your shop — EdgeForge Works</title>
+  <meta name="description" content="Create a free EdgeForge Works vendor account and prepare your shop for QR checkout.">
+  <style>
+    :root{--paper:#f6f5f2;--white:#fff;--ink:#171815;--muted:#666961;--line:#d9d8d1;--green:#176f59;--red:#9f3328}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}.shell{width:min(980px,calc(100% - 36px));margin:auto}.top{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center}.top img{display:block;width:225px;height:auto}.layout{display:grid;grid-template-columns:310px 1fr;gap:74px;padding:72px 0 100px}.intro h1{font:500 48px/1.02 Georgia,serif;letter-spacing:-.035em;margin:16px 0}.intro p,.hint{color:var(--muted)}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--green);font-weight:700}.card{background:var(--white);border:1px solid var(--line);padding:42px}.card h2{font:500 31px/1.1 Georgia,serif;margin:0 0 8px}.field{margin:20px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.field input{width:100%;height:48px;border:1px solid #bfc0ba;padding:0 13px;font:inherit;background:#fff}.check{display:grid;grid-template-columns:20px 1fr;gap:12px;margin:24px 0}.check input{width:18px;height:18px;accent-color:var(--green);margin-top:3px}.check small{display:block;color:var(--muted);margin-top:4px}.button{width:100%;min-height:50px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:700 14px inherit;cursor:pointer}.button:disabled{opacity:.55;cursor:wait}.msg{min-height:22px;color:var(--red);font-size:13px;margin-top:15px}.fine{font-size:12px;color:var(--muted);margin:18px 0 0}.fine a{color:inherit}@media(max-width:760px){.layout{grid-template-columns:1fr;gap:30px;padding:45px 0 70px}.intro h1{font-size:39px}.card{padding:28px 22px}.top img{width:190px}}
+  </style>
+</head>
+<body>
+  <header class="shell top"><a href="/" aria-label="EdgeForge Works home"><img src="/assets/edgeforge-works-logo-v2.png" alt="EdgeForge Works"></a></header>
+  <main class="shell layout">
+    <section class="intro"><div class="eyebrow">Free vendor account</div><h1>Set up your shop.</h1><p>Start free, add inventory, print product QR codes, and let customers build a cart and check out from their own phones.</p></section>
+    <section class="card" aria-labelledby="signup-title">
+      <h2 id="signup-title">Create your account</h2>
+      <p class="hint">Enter the shop details customers should see, then continue securely with Google.</p>
+      <form id="signupForm">
+        <div class="field"><label for="shopName">Shop name</label><input id="shopName" maxlength="160" autocomplete="organization" required></div>
+        <div class="field"><label for="contactName">Your name</label><input id="contactName" maxlength="160" autocomplete="name" required></div>
+        <div class="field"><label for="businessEmail">Business email</label><input id="businessEmail" type="email" maxlength="254" autocomplete="email" required></div>
+        <div class="field"><label for="phone">Phone <span class="hint">(optional)</span></label><input id="phone" type="tel" maxlength="40" autocomplete="tel"></div>
+        <label class="check"><input id="etsy" type="checkbox"><span>Show Etsy import tools in Vendor Admin<small>Etsy is free and optional. Leave this unchecked and Etsy stays completely hidden; you can enable it later.</small></span></label>
+        <label class="check"><input id="terms" type="checkbox" required><span>I agree to the EdgeForge Works <a href="/tos" target="_blank" rel="noopener">Terms of Service</a> and acknowledge the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+        <button class="button" type="submit">Continue with Google</button>
+        <div class="msg" id="msg" role="alert"></div>
+        <p class="fine">Google supplies only your basic identity information for account authentication. EdgeForge Works does not request Gmail, Drive, Calendar, Contacts, or advertising access.</p>
+      </form>
+    </section>
+  </main>
+  <script>
+    const form=document.getElementById('signupForm'),msg=document.getElementById('msg');
+    form.addEventListener('submit',async event=>{event.preventDefault();const button=event.submitter;button.disabled=true;msg.textContent='';try{
+      const draft=await fetch('/api/signup/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shopName:shopName.value.trim(),contactName:contactName.value.trim(),businessEmail:businessEmail.value.trim(),phone:phone.value.trim(),accent:'#16735b',etsyEnabled:etsy.checked,acceptedTerms:terms.checked})});
+      const draftBody=await draft.json().catch(()=>({}));if(!draft.ok)throw new Error(draftBody.error||'Account setup could not begin.');
+      const auth=await fetch('/api/auth/sign-in/social',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:'google',requestSignUp:true,callbackURL:'/signup-complete',newUserCallbackURL:'/signup-complete',errorCallbackURL:'/signup?error=google'})});
+      const authBody=await auth.json().catch(()=>({}));if(!auth.ok||!authBody.url)throw new Error(authBody.message||authBody.error||'Google sign-up is unavailable.');location.assign(authBody.url);
+    }catch(error){msg.textContent=error.message;button.disabled=false;}});
+  </script>
+</body>
+</html>

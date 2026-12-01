@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generate QR Code</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  body {
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: #f0f0f0;
+    font-family: system-ui, sans-serif;
+  }
+  .container {
+    text-align: center;
+    background: white;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.1);
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-size: 24px;
+  }
+  p {
+    margin: 0 0 20px;
+    color: #666;
+  }
+  #qrcode {
+    display: inline-block;
+    padding: 20px;
+    background: white;
+    border: 1px solid #ddd;
+  }
+  .instructions {
+    margin-top: 30px;
+    font-size: 14px;
+    color: #666;
+    text-align: left;
+  }
+  .instructions strong {
+    display: block;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>EdgeForge Demo QR Code</h1>
+  <p>Right-click and "Save image as..." to download</p>
+  <div id="qrcode"></div>
+  <div class="instructions">
+    <strong>To use:</strong>
+    <ol>
+      <li>Right-click the QR code above</li>
+      <li>Select "Save image as..." and save as PNG</li>
+      <li>Send to nano bana for photo overlay</li>
+      <li>Update the URL if deploying to production domain</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+  // EdgeForge demo checkout URL
+  const demoUrl = 'https://edgeforge.works/product.html?demo=true&name=Sample%20Product&price=19.99&desc=Premium%20quality%20item';
+
+  new QRCode(document.getElementById('qrcode'), {
+    text: demoUrl,
+    width: 512,
+    height: 512,
+    colorDark: '#000000',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+</script>
+</body>
+</html>

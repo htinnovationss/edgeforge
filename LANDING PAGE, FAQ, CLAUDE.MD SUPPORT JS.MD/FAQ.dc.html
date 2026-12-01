@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#141414;--paper:#ffffff;--ground:#f6f5f2;--soft:#6b6660;--hair:#d8d3c8;--accent:#16735b;--accent-dk:#115c49;--brand-orange:#f05a3c;--focus:#005fcc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:"Instrument Sans",-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--accent-dk)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;flex-direction:column">
+
+  <header style="position:sticky;top:0;left:0;right:0;z-index:100;background:var(--ground);border-bottom:1px solid var(--hair)">
+    <div style="max-width:1160px;margin:0 auto;padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between">
+      <a href="#" aria-label="EdgeForge Works home" style="display:flex;align-items:center;gap:10px">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M4 14V6C4 4.89543 4.89543 4 6 4H14" stroke="#141414" stroke-width="3.5" stroke-linecap="round"></path>
+          <path d="M32 22V30C32 31.1046 31.1046 32 30 32H22" stroke="#141414" stroke-width="3.5" stroke-linecap="round"></path>
+          <rect x="13" y="13" width="10" height="10" rx="2.5" fill="#f05a3c"></rect>
+        </svg>
+        <span style="font-weight:700;font-size:1.1rem;letter-spacing:-0.03em">edgeforge<span style="color:var(--soft);font-weight:400">.works</span></span>
+      </a>
+      <nav style="display:flex;align-items:center;gap:24px">
+        <a href="#" style="font-size:14px;font-weight:500;color:var(--soft);white-space:nowrap">{{ t.navHow }}</a>
+        <a href="#" style="font-size:14px;font-weight:500;color:var(--soft);white-space:nowrap">{{ t.navCompare }}</a>
+        <a href="#" aria-current="page" style="font-size:14px;font-weight:600;color:var(--ink);border-bottom:2px solid var(--brand-orange);padding-bottom:2px;white-space:nowrap">{{ t.navFaq }}</a>
+        <a href="/login" style="display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:10px;padding:9px 15px;font:600 13.5px/1 inherit;background:var(--accent);color:#fff;white-space:nowrap">{{ t.navLogin }}</a>
+        <div style="display:flex;align-items:center;gap:2px;background:var(--hair);border-radius:8px;padding:2px;margin-left:4px" role="group" aria-label="Language">
+          <button type="button" onClick="{{ setEn }}" aria-pressed="{{ isEn }}" style="border:0;background:{{ enBg }};color:{{ enColor }};box-shadow:{{ enShadow }};font:700 12px/1 'Instrument Sans',sans-serif;padding:6px 10px;border-radius:6px;cursor:pointer">EN</button>
+          <button type="button" onClick="{{ setEs }}" aria-pressed="{{ isEs }}" style="border:0;background:{{ esBg }};color:{{ esColor }};box-shadow:{{ esShadow }};font:700 12px/1 'Instrument Sans',sans-serif;padding:6px 10px;border-radius:6px;cursor:pointer">ES</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main style="flex:1">
+    <div style="max-width:760px;margin:0 auto;padding:88px 40px 40px">
+      <span style="font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:8px">
+        <span style="width:16px;height:2px;background:var(--brand-orange);display:inline-block"></span>{{ t.eyebrow }}<span style="width:16px;height:2px;background:var(--brand-orange);display:inline-block"></span>
+      </span>
+      <h1 style="font-family:'Instrument Sans',-apple-system,sans-serif;font-weight:600;font-size:3rem;line-height:1.05;letter-spacing:-.025em;margin:18px 0 14px">{{ t.title }}</h1>
+      <p style="color:var(--soft);font-size:1.05rem;line-height:1.6;max-width:56ch;margin:0 0 8px">{{ t.lede }}</p>
+    </div>
+
+    <div style="max-width:760px;margin:0 auto;padding:0 40px 120px">
+      <sc-for list="{{ categories }}" as="cat" hint-placeholder-count="4">
+        <section style="margin-bottom:44px">
+          <h2 style="font-family:'Instrument Sans',-apple-system,sans-serif;font-weight:600;font-size:1.4rem;letter-spacing:-.02em;margin:0 0 4px;color:var(--ink)">{{ cat.name }}</h2>
+          <div style="border-top:1px solid var(--hair)">
+            <sc-for list="{{ cat.items }}" as="item" hint-placeholder-count="3">
+              <div style="border-bottom:1px solid var(--hair)">
+                <button type="button" onClick="{{ item.toggle }}" aria-expanded="{{ item.expanded }}" style="all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 2px;cursor:pointer;font:600 15.5px/1.4 'Instrument Sans',sans-serif;color:var(--ink)">
+                  <span>{{ item.q }}</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--soft);transform:rotate({{ item.rotate }}deg);transition:transform .3s cubic-bezier(.2,.7,.2,1)" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6"></path>
+                  </svg>
+                </button>
+                <div style="display:grid;grid-template-rows:{{ item.rows }};transition:grid-template-rows .35s cubic-bezier(.2,.7,.2,1)">
+                  <div style="overflow:hidden;min-height:0">
+                    <p style="margin:0;padding:0 26px 12px 2px;color:var(--soft);font-size:14.5px;line-height:1.65;max-width:64ch">{{ item.a }}</p>
+                    <sc-if value="{{ item.hasLink }}" hint-placeholder-val="{{ false }}">
+                      <a href="{{ item.linkUrl }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin:0 0 20px 2px;font-size:13px;font-weight:600;color:var(--accent)">
+                        {{ item.linkLabel }}
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7V15"></path></svg>
+                      </a>
+                    </sc-if>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </sc-for>
+    </div>
+  </main>
+
+  <footer style="border-top:1px solid var(--hair);padding:28px 40px">
+    <div style="max-width:1160px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;color:var(--soft);font-size:12.5px">
+      <span>© 2026 EdgeForge Works</span>
+      <div style="display:flex;gap:20px">
+        <a href="/privacy" style="color:var(--soft)">{{ t.footerPrivacy }}</a>
+        <a href="/tos" style="color:var(--soft)">{{ t.footerTerms }}</a>
+        <a href="/login" style="color:var(--soft)">{{ t.navLogin }}</a>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const UI = {
+  en: { navHow: "How it works", navCompare: "Compare", navFaq: "FAQ", navLogin: "Vendor login", eyebrow: "Documentation", title: "Frequently asked questions.", lede: "The details behind fees, payments, Etsy, embeds, and accounts — for anyone who wants to look under the hood before setting up.", footerPrivacy: "Privacy", footerTerms: "Terms" },
+  es: { navHow: "Cómo funciona", navCompare: "Comparar", navFaq: "Preguntas frecuentes", navLogin: "Acceso de vendedores", eyebrow: "Documentación", title: "Preguntas frecuentes.", lede: "Los detalles sobre comisiones, pagos, Etsy, widgets y cuentas, para quienes quieran ver cómo funciona todo antes de darse de alta.", footerPrivacy: "Privacidad", footerTerms: "Términos" }
+};
+
+class Component extends DCLogic {
+  faqData = [
+    { id: "why", en_name: "Why EdgeForge", es_name: "Por qué EdgeForge", items: [
+      { id: "why-pick",
+        en: { q: "Why would I pick EdgeForge over just using a card reader or another platform?", a: "No card reader to buy, no app for shoppers to download, and no monthly fee to start; you only pay when a sale actually completes. Every product gets a QR code automatically, and that same catalog powers the item QR, the customer cart, and any website embed at once, so there's nothing to keep in sync by hand. Shoppers can check themselves out on their own phone while you keep talking to the next customer, or you can scan items into a cart yourself when that's faster. Etsy import is there if you already sell there, but nothing about EdgeForge requires it or locks you into a single site." },
+        es: { q: "¿Por qué elegir EdgeForge en lugar de un lector de tarjetas u otra plataforma?", a: "No hay que comprar un lector de tarjetas, los compradores no necesitan descargar ninguna app y no hay cuota mensual para empezar; solo pagas cuando una venta se completa de verdad. Cada producto recibe un código QR automáticamente, y ese mismo catálogo alimenta el QR del artículo, el carrito del cliente y cualquier widget en tu sitio web a la vez, así que no hay nada que sincronizar a mano. Los compradores pueden pagar ellos mismos desde su teléfono mientras tú sigues atendiendo al siguiente cliente, o puedes escanear los artículos en un carrito tú mismo cuando sea más rápido. La importación de Etsy está disponible si ya vendes ahí, pero nada en EdgeForge la exige ni te ata a un solo sitio." } },
+      { id: "why-language",
+        en: { q: "Does EdgeForge sell in more than one language automatically?", a: "Yes. The interface and checkout adapt to each shopper's own browser language automatically, with a manual switch as a fallback, at no extra cost, so a vendor's catalog can reach English- and Spanish-speaking shoppers without maintaining two separate storefronts. Some other platforms offer translation too, but usually as a paid add-on or a manual step; here it's automatic and included." },
+        es: { q: "¿EdgeForge vende automáticamente en más de un idioma?", a: "Sí. La interfaz y el pago se adaptan automáticamente al idioma del navegador de cada comprador, con un cambio manual como respaldo, sin costo adicional, así el catálogo de un vendedor llega a compradores de habla inglesa y española sin mantener dos tiendas separadas. Otras plataformas también ofrecen traducción, pero suele ser un complemento de pago o un paso manual; aquí es automático y está incluido." } }
+    ]},
+    { id: "fees", en_name: "Fees & payments", es_name: "Comisiones y pagos", items: [
+      { id: "fee-basic", en: { q: "What does EdgeForge actually charge?", a: "There's no monthly platform fee. A single 5% + $0.30 fee applies to each successful card payment — that's it, no hidden add-ons." }, es: { q: "¿Qué cobra EdgeForge exactamente?", a: "No hay cuota mensual de la plataforma. Se aplica una sola comisión del 5% + $0.30 por cada pago con tarjeta exitoso, y eso es todo, sin cargos ocultos." } },
+      { id: "fee-card", en: { q: "Do I need a credit card to sign up?", a: "No credit card is required, ever. You'll connect your identity and bank account through Stripe right in the sign-up flow, so your account comes out the other side ready to actually get paid, not sitting half-finished. This connects you as a Stripe account holder, governed directly by Stripe's own agreement.", linkLabel: "Read the Stripe Connected Account Agreement" }, es: { q: "¿Necesito una tarjeta de crédito para registrarme?", a: "Nunca se requiere una tarjeta de crédito. Conectarás tu identidad y tu cuenta bancaria a través de Stripe directamente en el proceso de registro, así tu cuenta queda lista para cobrar de verdad, no a medio terminar. Esto te convierte en titular de una cuenta de Stripe, regida directamente por el propio acuerdo de Stripe.", linkLabel: "Lee el Acuerdo de Cuenta Conectada de Stripe" }, linkUrl: "https://stripe.com/legal/connect-account" },
+      { id: "fee-payout", en: { q: "When and how do I get paid?", a: "Payments are Stripe Connect direct charges, created on your own connected Stripe account, not held by EdgeForge. Stripe controls payment approval and payout timing directly; EdgeForge does not hold, delay, or release your funds.", linkLabel: "How direct charges work, on Stripe" }, es: { q: "¿Cuándo y cómo me pagan?", a: "Los pagos son cargos directos de Stripe Connect, creados en tu propia cuenta conectada de Stripe, no retenidos por EdgeForge. Stripe controla directamente la aprobación de pagos y el momento de los depósitos; EdgeForge no retiene, atrasa ni libera tus fondos.", linkLabel: "Cómo funcionan los cargos directos, en Stripe" }, linkUrl: "https://docs.stripe.com/connect/direct-charges" },
+      { id: "fee-verify", en: { q: "What does Stripe need before I can accept card payments?", a: "Just your ID and a bank account to send payouts to — completed in a few minutes inside Stripe's own onboarding flow. You don't need to be a registered business. EdgeForge never collects or stores that information directly.", linkLabel: "Stripe's identity verification requirements" }, es: { q: "¿Qué necesita Stripe antes de que pueda aceptar pagos con tarjeta?", a: "Solo tu identificación y una cuenta bancaria para recibir los depósitos, un trámite de pocos minutos dentro del propio proceso de verificación de Stripe. No necesitas ser un negocio registrado. EdgeForge nunca recopila ni almacena esa información directamente.", linkLabel: "Requisitos de verificación de identidad de Stripe" }, linkUrl: "https://docs.stripe.com/connect/identity-verification" },
+      { id: "fee-liability", en: { q: "Who is responsible if a card payment fails, is disputed, or is charged back?", a: "The vendor is responsible. Stripe, not EdgeForge, processes card information and controls approval and payout timing. The vendor is responsible for the vendor's own products, fulfillment, taxes, refunds, returns, disputes, and chargebacks; Stripe's dispute and chargeback process applies directly to the vendor's connected account. This is a general summary, not legal advice; the governing terms are set out in full in the Terms of Service.", linkLabel: "Stripe's dispute rules for Connect direct charges" }, es: { q: "¿Quién es responsable si un pago con tarjeta falla, se disputa o se revierte?", a: "El vendedor es responsable. Stripe, no EdgeForge, procesa la información de la tarjeta y controla la aprobación y el momento del depósito. El vendedor es responsable de sus propios productos, cumplimiento, impuestos, reembolsos, devoluciones, disputas y contracargos; el proceso de disputas y contracargos de Stripe se aplica directamente a la cuenta conectada del vendedor. Este es un resumen general, no asesoría legal; los términos completos están en los Términos de Servicio.", linkLabel: "Reglas de disputas de Stripe para cargos directos de Connect" }, linkUrl: "https://docs.stripe.com/connect/disputes" },
+      { id: "fee-scope", en: { q: "What is EdgeForge liable for, and what is it not liable for?", a: "EdgeForge provides the catalog, QR, cart, and checkout tooling; it does not assume the underlying transaction risk. To the fullest extent permitted by law, EdgeForge is not liable for indirect, incidental, special, consequential, or lost-profit damages, and its total liability is limited to the fees paid to EdgeForge during the twelve months preceding the event giving rise to the claim. This limitation does not extend to product quality, fulfillment, customer disputes, or Stripe's own processing decisions. This is a general summary, not legal advice; the full Terms of Service govern in all cases." }, es: { q: "¿De qué es responsable EdgeForge, y de qué no lo es?", a: "EdgeForge proporciona el catálogo, el QR, el carrito y las herramientas de pago; no asume el riesgo subyacente de la transacción. En la máxima medida permitida por la ley, EdgeForge no es responsable de daños indirectos, incidentales, especiales, consecuentes o de lucro cesante, y su responsabilidad total se limita a las comisiones pagadas a EdgeForge durante los doce meses previos al hecho que origine el reclamo. Esta limitación no se extiende a la calidad del producto, el cumplimiento, las disputas con clientes ni las decisiones de procesamiento propias de Stripe. Este es un resumen general, no asesoría legal; los Términos de Servicio completos rigen en todos los casos." } }
+    ]},
+    { id: "selling", en_name: "Selling & inventory", es_name: "Ventas e inventario", items: [
+      { id: "sell-offline", en: { q: "Can I take payments without internet at my booth?", a: "Your catalog can stay viewable offline from cache, but card payments always require connectivity; checkout redirects to Stripe, and payments are never queued for later." }, es: { q: "¿Puedo cobrar sin internet en mi puesto?", a: "Tu catálogo puede seguir siendo visible sin conexión gracias a la caché, pero los pagos con tarjeta siempre requieren conectividad; el pago te redirige a Stripe, y los pagos nunca quedan en espera para más tarde." } },
+      { id: "sell-cart", en: { q: "Can a customer's cart mix products from different vendors?", a: "No, a cart can only contain products from one vendor at a time. Each vendor settles independently to their own connected account." }, es: { q: "¿Puede un carrito mezclar productos de distintos vendedores?", a: "No, un carrito solo puede contener productos de un vendedor a la vez. Cada vendedor cobra de forma independiente en su propia cuenta conectada." } },
+      { id: "sell-vendorscan", en: { q: "How does scanning items into a cart myself work?", a: "Scan your printed product QR codes in the vendor console to build a one-vendor cart, then hand your phone to the customer to approve payment, or show them the resulting checkout QR or link to pay on their own phone." }, es: { q: "¿Cómo funciona escanear yo mismo los artículos para armar un carrito?", a: "Escanea los códigos QR impresos de tus productos en la consola de vendedor para armar un carrito de un solo vendedor, luego entrega tu teléfono al cliente para que apruebe el pago, o muéstrale el QR o enlace resultante para que pague desde su propio teléfono." } },
+      { id: "sell-hardware", en: { q: "Do I need a card reader or special hardware?", a: "No. Checkout happens through Stripe Checkout on the customer's own phone. Apple Pay and Google Pay appear automatically where supported, and manual card entry is always available as a fallback for anyone without a wallet set up. No hardware to buy or carry." }, es: { q: "¿Necesito un lector de tarjetas o hardware especial?", a: "No. El pago se realiza a través de Stripe Checkout en el propio teléfono del cliente. Apple Pay y Google Pay aparecen automáticamente donde estén disponibles, y siempre existe la opción de ingresar la tarjeta manualmente para quien no tenga una billetera digital configurada. No hay hardware que comprar ni cargar." } }
+    ]},
+    { id: "etsy", en_name: "Etsy import", es_name: "Importación de Etsy", items: [
+      { id: "etsy-required", en: { q: "Do I have to connect Etsy?", a: "No. Etsy import is entirely opt-in. If you don't enable it, Etsy controls don't appear anywhere in your console." }, es: { q: "¿Tengo que conectar Etsy?", a: "No. La importación de Etsy es totalmente opcional. Si no la activas, los controles de Etsy no aparecen en ninguna parte de tu consola." } },
+      { id: "etsy-what", en: { q: "Why manage my inventory through EdgeForge if I already sell on Etsy?", a: "Because it turns EdgeForge into your one source of truth. Bring your existing Etsy listing details in once, and that same catalog powers your item QR codes, customer carts, and embeds. EdgeForge can be your primary inventory platform, even for an Etsy shop: create or edit a product once here, then push it out to Etsy individually or in bulk." }, es: { q: "¿Por qué gestionar mi inventario a través de EdgeForge si ya vendo en Etsy?", a: "Porque convierte a EdgeForge en tu única fuente de verdad. Trae los datos de tus publicaciones de Etsy una sola vez, y ese mismo catálogo alimenta los códigos QR de tus artículos, los carritos de tus clientes y los widgets. EdgeForge puede ser tu plataforma de inventario principal, incluso para una tienda de Etsy: crea o edita un producto una vez aquí, y luego publícalo en Etsy de forma individual o masiva." } },
+      { id: "etsy-cost", en: { q: "Is Etsy import a paid upgrade?", a: "No, it's included at no additional subscription cost, whether you enable it during setup or later from your console." }, es: { q: "¿La importación de Etsy es una mejora de pago?", a: "No, está incluida sin costo adicional de suscripción, ya sea que la actives durante la configuración o más tarde desde tu consola." } },
+      { id: "etsy-export", en: { q: "Can EdgeForge also push my catalog out to Etsy?", a: "Yes. Create or edit a product once in EdgeForge, then export it to Etsy, individually or in bulk, whenever you're ready." }, es: { q: "¿EdgeForge también puede enviar mi catálogo a Etsy?", a: "Sí. Crea o edita un producto una vez en EdgeForge, y luego expórtalo a Etsy, de forma individual o masiva, cuando quieras." } }
+    ]},
+    { id: "embeds", en_name: "Product embeds", es_name: "Widgets de producto", items: [
+      { id: "embed-what", en: { q: "What is a product embed?", a: "A small snippet you place on any website you already use. It renders a live buy-now card for one product, pulling price and availability from your EdgeForge inventory automatically." }, es: { q: "¿Qué es un widget de producto?", a: "Un pequeño fragmento de código que colocas en cualquier sitio web que ya uses. Muestra una tarjeta de compra en vivo para un producto, tomando el precio y la disponibilidad de tu inventario de EdgeForge automáticamente." } },
+      { id: "embed-code", en: { q: "Do I need to know how to code?", a: "No. You generate one snippet beside the product in your console and paste it into an HTML or custom-code block on your site; no further setup." }, es: { q: "¿Necesito saber programar?", a: "No. Generas un fragmento de código junto al producto en tu consola y lo pegas en un bloque de HTML o código personalizado de tu sitio; no hace falta nada más." } },
+      { id: "embed-sync", en: { q: "What happens when I change the price later?", a: "Any edit you make in EdgeForge, price, availability, description, appears everywhere that product is embedded, without touching the embed code again." }, es: { q: "¿Qué pasa si cambio el precio más adelante?", a: "Cualquier cambio que hagas en EdgeForge (precio, disponibilidad, descripción) se refleja en todos los lugares donde ese producto esté incrustado, sin volver a tocar el código del widget." } },
+      { id: "embed-notwebsite", en: { q: "Does EdgeForge give me a website or a custom domain?", a: "No, and it never will. EdgeForge Works is a selling tool, not a website builder; it does not issue custom domains or host a full site. It creates the product QR codes, carts, and checkout links you need to sell, and it can drop a live buy-now card into a website you already have. If you need a full website, EdgeForge Sites is our companion freemium website product: the same core selling tools (up to 25 products), plus a full site and a scheduling app for booking appointments or event slots, with small fees on certain premium features and bookings." }, es: { q: "¿EdgeForge me da un sitio web o un dominio propio?", a: "No, y nunca lo hará. EdgeForge Works es una herramienta de venta, no un creador de sitios web; no emite dominios propios ni aloja un sitio completo. Crea los códigos QR de producto, los carritos y los enlaces de pago que necesitas para vender, y puede colocar una tarjeta de compra en vivo dentro de un sitio web que ya tengas. Si necesitas un sitio web completo, EdgeForge Sites es nuestro producto complementario de sitios web freemium: las mismas herramientas de venta esenciales (hasta 25 productos), más un sitio completo y una app de agenda para reservar citas o turnos de eventos, con pequeñas comisiones en ciertas funciones premium y reservas." } }
+    ]},
+    { id: "infra", en_name: "How the platform runs", es_name: "Cómo funciona la plataforma", items: [
+      { id: "infra-cloudflare", en: { q: "What is Cloudflare, and why does EdgeForge run on it?", a: "Cloudflare is the infrastructure EdgeForge runs on: it serves the app and its database from a large global network of edge locations instead of one distant server, so a page load is answered from a server near the vendor rather than crossing the country first." }, es: { q: "¿Qué es Cloudflare, y por qué EdgeForge funciona sobre él?", a: "Cloudflare es la infraestructura sobre la que funciona EdgeForge: entrega la aplicación y su base de datos desde una gran red global de ubicaciones perimetrales en lugar de un solo servidor lejano, así que cada carga de página la responde un servidor cercano al vendedor en vez de cruzar todo el país primero." } },
+      { id: "infra-offline-catalog", en: { q: "How does the catalog still work with one bar of signal, or none?", a: "The app installs a small service worker in the browser that caches the core pages and the product catalog after a first successful load. From then on the catalog can stay viewable from that local cache with no connection at all, refreshing from the network whenever it is reachable. This is not a guarantee: it depends on that first load having completed, the browser not having cleared its cache or storage, and the same device and browser being used." }, es: { q: "¿Cómo sigue funcionando el catálogo con una sola barra de señal, o sin ninguna?", a: "La aplicación instala un pequeño service worker en el navegador que guarda en caché las páginas principales y el catálogo de productos después de una primera carga exitosa. A partir de ahí, el catálogo puede seguir siendo visible desde esa caché local sin conexión alguna, actualizándose desde la red cuando esté disponible. Esto no es una garantía: depende de que esa primera carga se haya completado, de que el navegador no haya borrado su caché o almacenamiento, y de que se use el mismo dispositivo y navegador." } },
+      { id: "infra-offline-pay", en: { q: "So can I take card payments with no signal?", a: "No. Viewing the catalog offline and accepting a card payment are different things. Checkout redirects to Stripe's own hosted payment page, which requires an active connection; card payments are never queued or completed offline in the current web flow." }, es: { q: "Entonces, ¿puedo cobrar con tarjeta sin señal?", a: "No. Ver el catálogo sin conexión y aceptar un pago con tarjeta son cosas distintas. El pago redirige a la página alojada por Stripe, que requiere una conexión activa; los pagos con tarjeta nunca quedan en espera ni se completan sin conexión en el flujo web actual." } },
+      { id: "infra-reconnect", en: { q: "What happens when my connection drops mid-sale and comes back?", a: "The customer's phone can keep browsing the cached catalog while offline, but this depends on that cache already being present and intact. Once connectivity returns, the checkout step, and any price or availability check, simply runs against the live network as normal; nothing is silently queued or auto-charged in the background." }, es: { q: "¿Qué pasa si mi conexión se corta a mitad de una venta y luego vuelve?", a: "El teléfono del cliente puede seguir navegando el catálogo en caché sin conexión, pero esto depende de que esa caché ya esté presente e intacta. En cuanto vuelve la conectividad, el paso de pago, y cualquier verificación de precio o disponibilidad, simplemente se ejecuta contra la red en vivo con normalidad; nada queda en espera ni se cobra automáticamente en segundo plano." } }
+    ]},
+    { id: "accounts", en_name: "Accounts & security", es_name: "Cuentas y seguridad", items: [
+      { id: "acct-google", en: { q: "Why does EdgeForge ask for Google account access?", a: "Only to authenticate you and create or find your account. We receive your name, email, profile picture, and a unique account ID; never Gmail, Drive, Calendar, or Contacts access, and we don't use it for advertising." }, es: { q: "¿Por qué EdgeForge pide acceso a mi cuenta de Google?", a: "Solo para autenticarte y crear o encontrar tu cuenta. Recibimos tu nombre, correo electrónico, foto de perfil y un identificador de cuenta único; nunca acceso a Gmail, Drive, Calendar o Contactos, y no lo usamos con fines publicitarios." } },
+      { id: "acct-optional", en: { q: "Is Google sign-in required?", a: "No, it's optional for vendors, and shoppers never need a Google account to scan, cart, or check out." }, es: { q: "¿El inicio de sesión con Google es obligatorio?", a: "No, es opcional para los vendedores, y los compradores nunca necesitan una cuenta de Google para escanear, agregar al carrito o pagar." } },
+      { id: "acct-security", en: { q: "Is checkout secure?", a: "All card data is handled by Stripe-hosted Checkout. EdgeForge never sees or stores card numbers." }, es: { q: "¿El pago es seguro?", a: "Todos los datos de la tarjeta los maneja el Checkout alojado por Stripe. EdgeForge nunca ve ni almacena los números de tarjeta." } }
+    ]}
+  ];
+  state = { open: {}, lang: "en" };
+  componentDidMount() {
+    try {
+      const saved = localStorage.getItem("ef_lang");
+      if (saved === "en" || saved === "es") { this.setState({ lang: saved }); return; }
+    } catch (e) {}
+    const nav = (navigator.language || "en").toLowerCase();
+    this.setState({ lang: nav.startsWith("es") ? "es" : "en" });
+  }
+  toggle = (id) => this.setState((s) => ({ open: s.open[id] ? {} : { [id]: true } }));
+  setLang = (lang) => {
+    try { localStorage.setItem("ef_lang", lang); } catch (e) {}
+    this.setState({ lang });
+  };
+  renderVals() {
+    const open = this.state.open;
+    const lang = this.state.lang;
+    const t = UI[lang];
+    const categories = this.faqData.map((cat) => ({
+      name: lang === "es" ? cat.es_name : cat.en_name,
+      items: cat.items.map((item) => {
+        const expanded = !!open[item.id];
+        const loc = lang === "es" ? item.es : item.en;
+        return {
+          id: item.id,
+          q: loc.q,
+          a: loc.a,
+          expanded: expanded ? "true" : "false",
+          rows: expanded ? "1fr" : "0fr",
+          rotate: expanded ? 180 : 0,
+          hasLink: !!item.linkUrl,
+          linkUrl: item.linkUrl || "",
+          linkLabel: loc.linkLabel || "",
+          toggle: () => this.toggle(item.id)
+        };
+      })
+    }));
+    return {
+      categories: categories,
+      t: t,
+      isEn: lang === "en" ? "true" : "false",
+      isEs: lang === "es" ? "true" : "false",
+      enBg: lang === "en" ? "var(--accent)" : "transparent",
+      enColor: lang === "en" ? "#ffffff" : "var(--soft)",
+      enShadow: lang === "en" ? "0 1px 3px rgba(20,20,20,.2)" : "none",
+      esBg: lang === "es" ? "var(--accent)" : "transparent",
+      esColor: lang === "es" ? "#ffffff" : "var(--soft)",
+      esShadow: lang === "es" ? "0 1px 3px rgba(20,20,20,.2)" : "none",
+      setEn: () => this.setLang("en"),
+      setEs: () => this.setLang("es")
+    };
+  }
+}
+
+</script>
+</body>
+</html>

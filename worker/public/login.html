@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Vendor sign in — EdgeForge Works</title>
+  <meta name="description" content="Sign in to an existing EdgeForge Works vendor account.">
+  <style>
+    :root{--paper:#f6f5f2;--white:#fff;--ink:#171815;--muted:#666961;--line:#d9d8d1;--green:#176f59;--red:#9f3328}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}.shell{width:min(720px,calc(100% - 36px));margin:auto}.top{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center}.top img{display:block;width:225px;height:auto}.card{background:var(--white);border:1px solid var(--line);padding:48px;max-width:540px;margin:80px auto}.card h1{font:500 42px/1.04 Georgia,serif;letter-spacing:-.03em;margin:0 0 12px}.card>p{color:var(--muted);max-width:46ch}.button{width:100%;min-height:50px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:700 14px inherit;cursor:pointer;margin-top:22px}.button.secondary{background:#fff;color:var(--ink);margin-top:14px}.button:disabled{opacity:.55;cursor:wait}.msg{min-height:22px;color:var(--red);font-size:13px;margin-top:15px}.legacy{border-top:1px solid var(--line);margin-top:28px;padding-top:20px}.legacy summary{cursor:pointer;color:var(--muted);font-weight:600}.legacy label{display:block;font-size:13px;font-weight:600;margin:20px 0 8px}.legacy input{width:100%;height:49px;border:1px solid #bfc1bb;background:#fff;padding:0 13px;font:inherit}.legacy small{display:block;color:var(--muted);margin-top:10px}:focus-visible{outline:3px solid #005fcc;outline-offset:3px}@media(max-width:620px){.card{margin:48px auto;padding:30px 22px}.top img{width:190px}}
+  </style>
+</head>
+<body>
+  <header class="shell top"><a href="/" aria-label="EdgeForge Works home"><img src="/assets/edgeforge-works-logo-v2.png" alt="EdgeForge Works"></a></header>
+  <main class="shell"><section class="card"><h1>Sign in to your shop.</h1><p>Use the Google account connected to your EdgeForge Works vendor account.</p><button class="button" id="google">Continue with Google</button><div class="msg" id="msg" role="alert"></div><details class="legacy"><summary>Use a legacy access code</summary><form id="legacyForm"><label for="access">Vendor access code</label><input id="access" type="password" autocomplete="current-password" required><small>For vendor accounts created before social sign-in.</small><button class="button secondary" type="submit">Continue with access code</button></form></details></section></main>
+  <script>
+    const KEY='rpos_vendor_token';
+    const params=new URLSearchParams(location.search);
+    const requested=params.get('next');
+    const next=requested==='/vendor'||requested==='/setup'?requested:'/setup';
+    const button=document.getElementById('google'),msg=document.getElementById('msg');
+    if(params.get('error'))msg.textContent='Google sign-in was not completed. Please try again.';
+    button.addEventListener('click',async()=>{button.disabled=true;msg.textContent='';try{const response=await fetch('/api/auth/sign-in/social',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:'google',requestSignUp:false,callbackURL:next,errorCallbackURL:'/login?error=google&next='+encodeURIComponent(next)})});const body=await response.json().catch(()=>({}));if(!response.ok||!body.url)throw new Error(body.message||body.error||'Google sign-in is unavailable.');location.assign(body.url)}catch(error){msg.textContent=error.message;button.disabled=false}});
+    document.getElementById('legacyForm').addEventListener('submit',async event=>{event.preventDefault();const submit=event.submitter;const value=document.getElementById('access').value.trim();submit.disabled=true;msg.textContent='';localStorage.setItem(KEY,value);try{const response=await fetch('/api/vendor/setup',{headers:{Authorization:'Bearer '+value},cache:'no-store'});const body=await response.json().catch(()=>({}));if(!response.ok)throw new Error(body.error||'That access code was not recognized.');location.assign(next)}catch(error){localStorage.removeItem(KEY);msg.textContent=error.message;submit.disabled=false}});
+  </script>
+</body>
+</html>

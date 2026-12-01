@@ -1,0 +1,16 @@
+{
+  "name": "remote-pos",
+  "version": "1.0.0",
+  "description": "Multi-tenant Stripe Connect remote POS — QR product pages, 5% platform fee",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^4.19.2",
+    "qrcode": "^1.5.4",
+    "stripe": "^16.9.0"
+  }
+}

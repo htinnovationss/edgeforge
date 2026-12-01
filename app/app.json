@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "Remote POS",
+    "slug": "remote-pos",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "remotepos",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.bluegecko.remotepos",
+      "entitlements": {
+        "com.apple.developer.proximity-reader.payment.acceptance": true
+      }
+    },
+    "android": {
+      "package": "com.bluegecko.remotepos",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.NFC"
+      ]
+    },
+    "plugins": [
+      "expo-dev-client",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Remote POS to scan product QR codes.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          },
+          "ios": {
+            "deploymentTarget": "16.4"
+          }
+        }
+      ],
+      [
+        "@stripe/stripe-terminal-react-native",
+        {
+          "appDelegate": true,
+          "tapToPayCheck": true,
+          "bluetoothBackgroundMode": true,
+          "locationWhenInUsePermission": "Allow Remote POS to find and connect to nearby payment readers.",
+          "bluetoothPeripheralPermission": "Allow Remote POS to connect to supported Bluetooth payment readers.",
+          "bluetoothAlwaysUsagePermission": "Allow Remote POS to connect to supported Bluetooth payment readers."
+        }
+      ]
+    ]
+  }
+}

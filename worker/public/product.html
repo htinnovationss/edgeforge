@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loading…</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<style>
+  :root{
+    --bg:#f6f5f2; --paper:#ffffff; --ink:#141414; --soft:#6b6660; --line:#e9e6df;
+    --accent:#141414; --radius:26px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  .stage{max-width:460px;margin:0 auto;padding:22px 20px 150px}
+
+  /* Image */
+  .hero{position:relative;border-radius:var(--radius);overflow:hidden;background:#eceae4;
+    box-shadow:0 20px 50px -24px rgba(20,16,10,.45);}
+  .hero img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+  .hero .chip{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.9);
+    backdrop-filter:blur(6px);font-size:12px;font-weight:600;letter-spacing:.02em;
+    padding:7px 12px;border-radius:999px;color:#333}
+  .hero .soldflag{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(20,18,15,.42);color:#fff;font-family:"Fraunces",serif;font-size:26px;letter-spacing:.02em}
+
+  /* Text */
+  .head{margin:26px 2px 0}
+  h1{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:31px;line-height:1.12;
+    letter-spacing:-.01em;margin:0}
+  .unit{color:var(--soft);font-size:14px;margin-top:8px}
+  .price{font-family:"Fraunces",serif;font-weight:500;font-size:27px;margin-top:18px;letter-spacing:-.01em}
+  .desc{margin-top:16px;line-height:1.62;color:#3b3833;font-size:15.5px}
+
+  .meta{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);
+    display:flex;gap:9px;align-items:center;color:var(--soft);font-size:13px}
+  .meta svg{width:16px;height:16px;flex:none;opacity:.75}
+
+  /* Buy bar */
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:14px 20px calc(16px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(246,245,242,0),rgba(246,245,242,.96) 34%);}
+  .bar .inner{max-width:460px;margin:0 auto}
+  .buy{display:flex;align-items:center;justify-content:space-between;width:100%;
+    background:var(--accent);color:#fff;border:none;cursor:pointer;
+    padding:17px 22px;border-radius:18px;font-family:inherit;font-size:16px;font-weight:600;
+    box-shadow:0 12px 26px -12px rgba(20,16,10,.6);transition:transform .12s ease,opacity .2s}
+  .buy:active{transform:translateY(1px) scale(.995)}
+  .buy .amt{font-family:"Fraunces",serif;font-weight:500}
+  .buy.disabled{background:#c9c5bd;box-shadow:none;pointer-events:none}
+  .buyrow{display:flex;gap:10px}
+  .addcart{flex:0 0 auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:18px;
+    padding:17px 18px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .addcart:active{transform:translateY(1px)}
+  .cartline{display:none;align-items:center;gap:10px;width:100%;color:var(--ink);background:#fff;border:1px solid var(--line);
+    border-radius:14px;padding:11px 14px;margin-bottom:10px;cursor:pointer;font:500 14px/1.35 "Inter",sans-serif;text-align:left}
+  .cartline .dot{background:var(--accent);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px}
+  .cartline .go{margin-left:auto;font-weight:600;color:var(--accent)}
+  .added{position:fixed;left:50%;top:22px;transform:translateX(-50%);background:var(--ink);color:#fff;
+    padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;z-index:40;pointer-events:none}
+  .added.show{opacity:1}
+  /* cart sheet */
+  .cmodal{position:fixed;inset:0;background:rgba(20,18,15,.42);display:none;align-items:flex-end;justify-content:center;z-index:30}
+  .cmodal.on{display:flex}
+  .csheet{background:#fff;width:100%;max-width:460px;border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));animation:up .18s ease}
+  @keyframes up{from{transform:translateY(24px)}to{transform:none}}
+  .csheet h2{font-family:"Fraunces",serif;font-weight:500;font-size:22px;margin:0 0 14px}
+  .cline{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .cline .q{color:var(--soft);font-size:13px}
+  .cline .rm{border:none;background:none;color:#9a8f82;cursor:pointer;font-size:14px}
+  .ctot{display:flex;justify-content:space-between;font-family:"Fraunces",serif;font-size:19px;margin:14px 2px 16px}
+  .csheet .cclose{position:absolute;top:14px;right:16px;border:none;background:#f0ece5;border-radius:999px;width:32px;height:32px;font-size:16px;cursor:pointer;color:#555}
+  .emptycart{border:0;background:none;color:#796f65;font:500 13px/1.4 "Inter",sans-serif;text-decoration:underline;cursor:pointer}
+  .paidnote{display:none;text-align:center;color:#1c6b3f;font-weight:600;font-size:14px;
+    background:#e6f4ec;border:1px solid #bfe3cd;border-radius:14px;padding:12px;margin-bottom:10px}
+
+  .scanmore{width:100%;margin-top:10px;border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:14px;padding:13px 16px;font:600 14px/1 "Inter",sans-serif;cursor:pointer;display:flex;
+    align-items:center;justify-content:center;gap:9px}
+  .scanmore svg{width:18px;height:18px}
+  .scanmodal{position:fixed;inset:0;background:#111;display:none;z-index:60;color:#fff}
+  .scanmodal.on{display:flex;flex-direction:column}
+  .scanhead{display:flex;align-items:center;justify-content:space-between;padding:calc(16px + env(safe-area-inset-top)) 18px 14px}
+  .scanhead strong{font-size:16px}.scanclose{border:1px solid #555;background:#242424;color:#fff;border-radius:999px;
+    width:40px;height:40px;cursor:pointer;font-size:22px}
+  .scanview{position:relative;flex:1;min-height:260px;overflow:hidden;background:#050505}
+  .scanview video{width:100%;height:100%;object-fit:cover;display:block}
+  .scanframe{position:absolute;inset:50% auto auto 50%;width:min(68vw,310px);aspect-ratio:1;transform:translate(-50%,-50%);
+    border:2px solid rgba(255,255,255,.9);border-radius:22px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
+  .scanfoot{background:#171717;padding:16px 18px calc(20px + env(safe-area-inset-bottom));max-height:38vh;overflow:auto}
+  .scanhint{margin:0;text-align:center;color:#d3d3d3;font-size:14px;line-height:1.5}
+  .manualitems{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .manualitem{border:1px solid #444;background:#252525;color:#fff;border-radius:12px;padding:11px;text-align:left;
+    font:600 13px/1.35 "Inter",sans-serif;cursor:pointer}
+
+  .state{padding:80px 24px;text-align:center;color:var(--soft)}
+  .state h2{color:var(--ink);font-family:"Fraunces",serif;font-weight:500;margin:0 0 8px}
+  .skeleton .hero img{opacity:0}
+</style>
+</head>
+<body>
+  <!--
+  THESIS: Product QR pages form one continuous shopping session; refuse the one-scan dead end.
+  OWN-WORLD: Quiet market-paper surfaces, dark ink controls, precise rounded utility shapes, and product photography.
+  STORY: See an item, add or buy it, scan the next item in-app, then review one authoritative cart.
+  FIRST VIEWPORT: Product image and details lead; purchase actions and Scan another item remain fixed within thumb reach.
+  FORM: Existing customer product surface extended in Operate mode; seed key incumbent-extension.
+  FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+  -->
+  <div class="stage" id="stage"><div class="state"><h2>Loading…</h2></div></div>
+  <div class="added" id="added">Added to cart</div>
+  <div class="cmodal" id="cmodal" role="dialog" aria-modal="true" aria-labelledby="carttitle"><div class="csheet" id="csheet"></div></div>
+  <div class="scanmodal" id="scanmodal" role="dialog" aria-modal="true" aria-labelledby="scantitle">
+    <div class="scanhead"><strong id="scantitle">Scan another item</strong><button class="scanclose" onclick="closeScanner()" aria-label="Close scanner">&times;</button></div>
+    <div class="scanview"><video id="scanvideo" playsinline muted></video><canvas id="scancanvas" hidden></canvas><div class="scanframe"></div></div>
+    <div class="scanfoot"><p class="scanhint" id="scanhint" aria-live="polite">Point the camera at another product QR code.</p><div class="manualitems" id="manualitems"></div></div>
+  </div>
+
+<script>
+const P = new URLSearchParams(location.search);
+// Tenant routing: <vendor>.yourdomain.com  → tenant "vendor".  Falls back to ?t=.
+function resolveTenant(){
+  const q = P.get("t"); if(q) return q;
+  const h = location.hostname.split(".");
+  if(h.length > 2 && !["www","admin","app"].includes(h[0])) return h[0]; // subdomain label
+  return null; // render() falls back to first tenant
+}
+const TENANT = resolveTenant(), ID = P.get("id");
+const PAID = P.get("paid") === "1";
+const DEMO = P.get("demo") === "true";
+
+const money = (n,c)=>new Intl.NumberFormat(undefined,{style:"currency",currency:c||"USD"}).format(n);
+const esc = s=>String(s).replace(/[&<>"’]/g,c=>({‘&’:’&amp;’,’<’:’&lt;’,’>’:’&gt;’,’"’:’&quot;’,"’":’&#39;’}[c]));
+const fail=(t,s)=>{document.getElementById("stage").innerHTML=`<div class="state"><h2>${esc(t)}</h2><p>${esc(s||"")}</p></div>`;};
+
+const cache = d=>{try{localStorage.setItem("rpos_catalog",JSON.stringify(d))}catch(e){}};
+const cached = ()=>{try{return JSON.parse(localStorage.getItem("rpos_catalog"))}catch(e){return null}};
+
+// Demo mode: create a product from URL parameters
+if(DEMO && P.get("name") && P.get("price")){
+  const demoData={
+    platform:{currency:"USD"},
+    tenants:[{
+      id:"demo",
+      name:"Demo Store",
+      accent:"#16735b",
+      products:[{
+        id:"demo-"+Date.now(),
+        name:P.get("name"),
+        price:Math.round(parseFloat(P.get("price"))*100),
+        description:P.get("desc")||"Demo product",
+        unit:"",
+        image:"data:image/svg+xml,%3Csvg xmlns=’http://www.w3.org/2000/svg’ viewBox=’0 0 400 500’%3E%3Crect fill=’%23e0e0e0’ width=’400’ height=’500’/%3E%3Ctext x=’50%25’ y=’50%25’ text-anchor=’middle’ dy=’.3em’ font-family=’sans-serif’ font-size=’20’ fill=’%23666’%3EDemo Product%3C/text%3E%3C/svg%3E",
+        soldOut:false
+      }]
+    }]
+  };
+  render(demoData);
+}else{
+  fetch("products.json?_="+Date.now()).then(r=>r.json())
+    .then(d=>{cache(d);render(d)})
+    .catch(()=>{const c=cached();c?render(c,true):fail("Couldn’t load.","No signal and nothing saved yet.");});
+}
+
+function render(data, offline){
+  const platform=data.platform||{};
+  const tenants=data.tenants||[];
+  const tenant=TENANT?tenants.find(t=>t.id===TENANT):tenants[0];
+  if(!tenant) return fail("Not found","Check the link.");
+  const cur=platform.currency||"USD";
+  const p=(tenant.products||[]).find(x=>x.id===ID);
+  if(!p) return fail("Not found","This item isn’t available.");
+  document.title=p.name;
+
+  const sold=!!p.soldOut;
+  document.getElementById("stage").innerHTML=`
+    <div class="hero">
+      <img src="${esc(p.image)}" alt="${esc(p.name)}">
+      ${p.unit?`<span class="chip">${esc(p.unit)}</span>`:""}
+      <div class="soldflag" id="soldflag">Sold out</div>
+    </div>
+    <div class="head">
+      <h1>${esc(p.name)}</h1>
+      <div class="price">${money(p.price,cur)}</div>
+      ${p.description?`<p class="desc">${esc(p.description)}</p>`:""}
+      <div class="meta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Secure checkout · Apple Pay &amp; Google Pay accepted
+      </div>
+    </div>
+
+    <div class="bar"><div class="inner">
+      <div class="paidnote" id="paid">Payment received — thank you!</div>
+      <button class="cartline" id="cartline" type="button" onclick="openCart()"></button>
+      ${ sold
+        ? `<button class="buy disabled"><span>Sold out</span></button>`
+        : `<div class="buyrow">
+             <button class="addcart" id="addcart">Add to cart</button>
+             <button class="buy" id="buy"><span>Buy now</span><span class="amt">${money(p.price,cur)}</span></button>
+           </div>` }
+      <button class="scanmore" type="button" onclick="openScanner()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8v6H8z"/></svg>
+        Scan another item
+      </button>
+    </div></div>`;
+
+  CTX = { tenant, product:p, cur };
+
+  if(sold) document.getElementById("soldflag").style.display="flex";
+  if(PAID) document.getElementById("paid").style.display="block";
+
+  if(!sold){
+    document.getElementById("buy").onclick=()=>startCheckout(tenant,p);
+    document.getElementById("addcart").onclick=()=>addToCart();
+  }
+  updateCartLine();
+}
+
+/* ---------- customer-side cart (persists across QR scans, same site) ---------- */
+let CTX={}, dialogReturnFocus=null;
+const CART_KEY="rpos_customer_cart";
+const loadCart=()=>{try{return JSON.parse(localStorage.getItem(CART_KEY))||null}catch(e){return null}};
+const saveCart=c=>localStorage.setItem(CART_KEY,JSON.stringify(c));
+const clearCart=()=>localStorage.removeItem(CART_KEY);
+
+function addToCart(){
+  const {tenant,product,cur}=CTX;
+  let cart=loadCart();
+  // One vendor per checkout — if scanning a different vendor, start fresh.
+  if(cart && cart.tenant!==tenant.id){
+    if(!confirm("Your cart has items from another seller. Start a new cart for "+tenant.name+"?")) return;
+    cart=null;
+  }
+  if(!cart) cart={tenant:tenant.id, tenantName:tenant.name, currency:cur, items:[]};
+  const line=cart.items.find(x=>x.id===product.id);
+  if(line) line.qty+=1;
+  else cart.items.push({id:product.id,name:product.name,price:product.price,qty:1});
+  saveCart(cart);
+  toast("Added — scan another item or check out");
+  updateCartLine();
+}
+
+function cartCountTotal(){
+  const c=loadCart(); if(!c) return {n:0,total:0,cur:"USD"};
+  return { n:c.items.reduce((s,i)=>s+i.qty,0), total:c.items.reduce((s,i)=>s+i.price*i.qty,0), cur:c.currency };
+}
+function updateCartLine(){
+  const el=document.getElementById("cartline"); if(!el) return;
+  const {n,total,cur}=cartCountTotal();
+  if(!n){ el.style.display="none"; return; }
+  el.style.display="flex";
+  el.innerHTML=`<span class="dot">${n}</span> in your cart · ${money(total,cur)} <span class="go">Review &amp; pay →</span>`;
+}
+function openCart(){
+  const c=loadCart(); if(!c||!c.items.length) return;
+  dialogReturnFocus=document.activeElement;
+  const rows=c.items.map((it,i)=>`<div class="cline"><span>${esc(it.name)}</span>
+    <span class="q">×${it.qty}</span><span>${money(it.price*it.qty,c.currency)}</span>
+    <button class="rm" onclick="rmItem(${i})">✕</button></div>`).join("");
+  const total=c.items.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById("csheet").innerHTML=`
+    <button class="cclose" onclick="closeCart()">✕</button>
+    <h2 id="carttitle">Your cart · ${esc(c.tenantName)}</h2>
+    ${rows}
+    <div class="ctot"><span>Total</span><span>${money(total,c.currency)}</span></div>
+    <button class="buy" id="cartpay" style="width:100%"><span>Pay now</span><span class="amt">${money(total,c.currency)}</span></button>
+    <div style="text-align:center;margin-top:12px"><button class="emptycart" onclick="clearCart();closeCart();updateCartLine()">Empty cart</button></div>`;
+  document.getElementById("cmodal").classList.add("on");
+  document.getElementById("cartpay").onclick=()=>cartCheckout();
+  document.querySelector("#cmodal .cclose").focus();
+}
+function closeCart(){ document.getElementById("cmodal").classList.remove("on"); if(dialogReturnFocus&&dialogReturnFocus.focus)dialogReturnFocus.focus(); }
+function rmItem(i){ const c=loadCart(); c.items.splice(i,1); if(c.items.length){saveCart(c);openCart();} else {clearCart();closeCart();} updateCartLine(); }
+
+/* ---------- in-session product scanner ---------- */
+let scanStream=null, scanRaf=0, scanLocked=false;
+function renderManualItems(){
+  const el=document.getElementById("manualitems");
+  const products=(CTX.tenant&&CTX.tenant.products||[]).filter(p=>!p.soldOut&&p.id!==CTX.product.id);
+  el.innerHTML=products.slice(0,12).map(p=>`<button class="manualitem" onclick="goToProduct('${esc(p.id)}')">${esc(p.name)}<br><span style="color:#aaa;font-weight:400">${money(p.price,CTX.cur)}</span></button>`).join("");
+}
+async function openScanner(){
+  const modal=document.getElementById("scanmodal"), hint=document.getElementById("scanhint");
+  dialogReturnFocus=document.activeElement;
+  renderManualItems(); modal.classList.add("on"); scanLocked=false;
+  modal.querySelector(".scanclose").focus();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ hint.textContent="Camera scanning is not supported here. Choose an item below."; return; }
+  try{
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+    const video=document.getElementById("scanvideo"); video.srcObject=scanStream; await video.play();
+    hint.textContent="Point the camera at another product QR code."; scanRaf=requestAnimationFrame(scanLoop);
+  }catch(e){ hint.textContent="Camera access was unavailable. Allow camera access or choose an item below."; }
+}
+function closeScanner(){
+  cancelAnimationFrame(scanRaf); scanRaf=0;
+  if(scanStream){ scanStream.getTracks().forEach(t=>t.stop()); scanStream=null; }
+  const video=document.getElementById("scanvideo"); if(video) video.srcObject=null;
+  document.getElementById("scanmodal").classList.remove("on");
+  if(dialogReturnFocus&&dialogReturnFocus.focus)dialogReturnFocus.focus();
+}
+function scanLoop(){
+  const video=document.getElementById("scanvideo"), canvas=document.getElementById("scancanvas");
+  if(!scanStream||scanLocked) return;
+  if(video.readyState>=2&&video.videoWidth){
+    const max=720, scale=Math.min(1,max/video.videoWidth); canvas.width=Math.round(video.videoWidth*scale); canvas.height=Math.round(video.videoHeight*scale);
+    const cx=canvas.getContext("2d",{willReadFrequently:true}); cx.drawImage(video,0,0,canvas.width,canvas.height);
+    const frame=cx.getImageData(0,0,canvas.width,canvas.height); const code=window.jsQR&&jsQR(frame.data,frame.width,frame.height,{inversionAttempts:"dontInvert"});
+    if(code&&code.data){ scanLocked=true; handleScannedProduct(code.data); return; }
+  }
+  scanRaf=requestAnimationFrame(scanLoop);
+}
+function handleScannedProduct(raw){
+  const hint=document.getElementById("scanhint");
+  try{
+    const u=new URL(raw,location.origin); const path=u.pathname.replace(/\.html$/,""), id=u.searchParams.get("id");
+    const hostTenant=!u.hostname.endsWith(".workers.dev")&&u.hostname.split(".").length>2?u.hostname.split(".")[0]:null;
+    const scannedTenant=u.searchParams.get("t")||hostTenant||CTX.tenant.id;
+    if(!["/product","/product/"].includes(path)||!id) throw new Error("not-product");
+    if(scannedTenant!==CTX.tenant.id) throw new Error("vendor");
+    if(!(CTX.tenant.products||[]).some(p=>p.id===id)) throw new Error("missing");
+    if(navigator.vibrate) navigator.vibrate(45); goToProduct(id);
+  }catch(e){
+    hint.textContent=e.message==="vendor"?"That item belongs to a different vendor.":"That QR code is not a product in this shop.";
+    scanLocked=false; scanRaf=requestAnimationFrame(scanLoop);
+  }
+}
+function goToProduct(id){ closeScanner(); const u=new URL(location.href); u.pathname="/product"; u.search=""; u.searchParams.set("t",CTX.tenant.id); u.searchParams.set("id",id); location.href=u.toString(); }
+addEventListener("pagehide",closeScanner);
+document.addEventListener("keydown",e=>{
+  const modal=document.getElementById("scanmodal").classList.contains("on")?document.getElementById("scanmodal"):document.getElementById("cmodal").classList.contains("on")?document.getElementById("cmodal"):null;
+  if(!modal)return;
+  if(e.key==="Escape"){e.preventDefault();modal.id==="scanmodal"?closeScanner():closeCart();return;}
+  if(e.key!=="Tab")return;
+  const focusable=[...modal.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')];
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
+
+async function cartCheckout(){
+  const c=loadCart(); if(!c||!c.items.length) return;
+  if(!navigator.onLine){ alert("No signal — card payment needs a connection."); return; }
+  const btn=document.getElementById("cartpay"); btn.querySelector("span").textContent="Starting…"; btn.classList.add("disabled");
+  try{
+    const j=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({tenant:c.tenant,items:c.items.map(i=>({productId:i.id,quantity:i.qty}))})}).then(r=>r.json());
+    if(j.url){ clearCart(); location.href=j.url; }
+    else { alert(j.error||"Couldn’t start checkout."); btn.classList.remove("disabled"); btn.querySelector("span").textContent="Pay now"; }
+  }catch(e){ alert("Connection problem."); btn.classList.remove("disabled"); btn.querySelector("span").textContent="Pay now"; }
+}
+
+let toastT;
+function toast(msg){ const t=document.getElementById("added"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),1600); }
+
+async function startCheckout(tenant,p){
+  const b=document.getElementById("buy");
+  if(!navigator.onLine){ alert("No signal — card payment needs a connection."); return; }
+  b.classList.add("disabled"); b.querySelector("span").textContent="Starting…";
+  try{
+    const r=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({tenant:tenant.id,productId:p.id,quantity:1})});
+    const j=await r.json();
+    if(j.url) location.href=j.url;
+    else { alert(j.error||"Couldn’t start checkout."); b.classList.remove("disabled"); b.querySelector("span").textContent="Buy now"; }
+  }catch(e){ alert("Connection problem — try again."); b.classList.remove("disabled"); b.querySelector("span").textContent="Buy now"; }
+}
+
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

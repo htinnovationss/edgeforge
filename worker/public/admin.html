@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<!--
+DIRECTION CONTRACT — PLATFORM CONTROL PLANE
+Role: master platform operator across every vendor and scoped vendor console.
+IA: Platform / Vendors / Access / Compliance.
+Visual authority: preserve the incumbent warm paper, Fraunces + Inter, compact market-tool language.
+Anti-goals: no selling, carts, cash capture, checkout, or routine product editing on this surface.
+Boundary: platform and vendor settings use targeted routes; never route them through the retired full-catalog save API.
+FORM: Operate-mode control plane; seed key incumbent-platform-split.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Remote POS · Platform Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f6f5f2;--paper:#fff;--ink:#171614;--soft:#69645d;--line:#e5e1d9;--accent:#171614;--good:#1c6b3f;--warn:#8a5a17;--bad:#9a3e32}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+  button,input,select{font:inherit}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8bb7a5;outline-offset:2px}
+  .top{position:sticky;top:0;z-index:5;background:rgba(246,245,242,.96);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:16px;align-items:center;justify-content:space-between}
+  .brand{font-family:"Fraunces",serif;font-weight:500;font-size:19px}
+  .brand small{display:block;font:500 11px/1.35 "Inter",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-top:2px}
+  .lockbtn,.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 13px;font-weight:600;font-size:13px;cursor:pointer}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.danger{color:var(--bad)}
+  .btn:disabled{cursor:not-allowed;opacity:.48}
+  .tabs{display:flex;gap:6px;padding:12px 16px 0;max-width:1040px;margin:0 auto;overflow-x:auto}
+  .tab{white-space:nowrap;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:13px;cursor:pointer}
+  .tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .wrap{max-width:1040px;margin:0 auto;padding:22px 16px 56px}
+  .pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:4px 0 24px}
+  h1,h2{font-family:"Fraunces",serif;font-weight:500;letter-spacing:-.02em}
+  h1{font-size:clamp(29px,5vw,42px);line-height:1.02;margin:0 0 8px}
+  h2{font-size:22px;margin:0}
+  p{line-height:1.55}
+  .lede{color:var(--soft);max-width:68ch;margin:0}
+  .notice{background:#fbf5e8;color:#694817;border:1px solid #ead7ad;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:18px}
+  .section{margin-top:26px}
+  .sectionhead{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px}
+  .muted{color:var(--soft)}
+  .small{font-size:12px}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .row{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(220px,1.4fr) auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .label{font-size:13px;color:var(--soft)}
+  .value{font-weight:600;overflow-wrap:anywhere}
+  .status{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:600;border:1px solid var(--line);background:#faf9f6}
+  .status.good{color:var(--good);border-color:#cce0d4;background:#f2f8f4}
+  .status.warn{color:var(--warn);border-color:#ead7ad;background:#fbf5e8}
+  .status.bad{color:var(--bad);border-color:#e8c9c4;background:#fdf4f2}
+  .vendor{display:grid;grid-template-columns:minmax(150px,1fr) minmax(170px,1.25fr) auto auto auto;gap:14px;align-items:center;padding:15px 16px;border-bottom:1px solid var(--line)}
+  .vendor:last-child{border-bottom:0}
+  .vendor-edit{padding:16px;background:#faf9f6;border-bottom:1px solid var(--line)}
+  .vendor-name{font-weight:600;margin-bottom:3px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#4f4a44;overflow-wrap:anywhere}
+  .form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;padding:16px}
+  .config-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px}
+  .config-form .wide{grid-column:1/-1}
+  .form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:9px;padding-top:2px}
+  .field{display:grid;gap:6px}
+  .field label{font-size:12px;font-weight:600;color:var(--soft)}
+  input,select{width:100%;min-height:41px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink)}
+  .check{display:flex;align-items:center;gap:9px;min-height:41px;font-size:13px;color:var(--ink)}
+  .check input{width:17px;min-height:17px;height:17px;margin:0}
+  .secret{display:none;background:#edf6f0;border:1px solid #c8dfd0;border-radius:12px;padding:14px;margin:14px 0}
+  .secret.on{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .secret code{color:#154f31;user-select:all}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:680px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
+  th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);font-weight:600;background:#faf9f6}
+  tr:last-child td{border-bottom:0}
+  .empty{padding:34px 18px;text-align:center;color:var(--soft)}
+  .lock{max-width:370px;margin:70px auto;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:26px;text-align:center}
+  .lock h1{font-size:28px;margin-bottom:10px}
+  .lock input{margin:10px 0}
+  .error{color:var(--bad);font-size:13px;margin-top:9px}
+  .loading{padding:64px 16px;text-align:center;color:var(--soft)}
+  .toast{position:fixed;right:18px;bottom:18px;z-index:20;max-width:360px;background:#1e1d1a;color:#fff;padding:12px 15px;border-radius:12px;font-size:13px;box-shadow:0 12px 30px rgba(20,18,15,.2);opacity:0;transform:translateY(8px);pointer-events:none;transition:.18s ease}
+  .toast.on{opacity:1;transform:none}
+  @media(max-width:720px){
+    .pagehead{display:block}.pagehead .status{margin-top:12px}
+    .row{grid-template-columns:1fr}.row>*{justify-self:start}
+    .vendor{grid-template-columns:1fr auto}.vendor .account{grid-column:1/-1;grid-row:2}
+    .form{grid-template-columns:1fr}
+    .config-form{grid-template-columns:1fr}.config-form .wide{grid-column:auto}.form-actions{grid-column:auto}
+    .secret.on{display:grid}
+  }
+  @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=(n,c)=>new Intl.NumberFormat(undefined,{style:"currency",currency:c||"USD"}).format(Number(n||0)/100);
+const date=v=>v?new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(v)):"Never";
+const TOKEN_KEY="rpos_admin_token";
+const token=()=>localStorage.getItem(TOKEN_KEY)||"";
+let TAB="platform", DATA=null, EDIT_VENDOR=null, toastTimer=null;
+
+function flash(message){
+  const el=document.getElementById("toast");
+  el.textContent=message; el.classList.add("on");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("on"),2600);
+}
+async function api(path,opts={}){
+  const headers=Object.assign({"Content-Type":"application/json","x-admin-token":token()},opts.headers||{});
+  const response=await fetch(path,Object.assign({},opts,{headers}));
+  let body={};
+  try{ body=await response.json(); }catch(_error){}
+  if(response.status===401){
+    localStorage.removeItem(TOKEN_KEY);
+    renderLock(body.error||"The master token was not recognized.");
+    throw new Error("Unauthorized");
+  }
+  if(!response.ok) throw new Error(body.error||("Request failed ("+response.status+")"));
+  return body;
+}
+function renderLock(message){
+  document.getElementById("app").innerHTML='<div class="lock"><h1>Platform Admin</h1>'+
+    '<p class="muted">Master access for platform configuration, vendor oversight, console credentials, and compliance records.</p>'+
+    '<label for="tok">Master admin token</label><input id="tok" type="password" placeholder="Enter master token" autocomplete="current-password" autofocus>'+
+    '<button class="btn primary" style="width:100%" onclick="unlock()">Unlock platform</button>'+
+    (message?'<div class="error" role="alert">'+esc(message)+'</div>':"")+'</div>';
+}
+function unlock(){
+  const value=document.getElementById("tok").value.trim();
+  if(value){localStorage.setItem(TOKEN_KEY,value);boot();}
+}
+function lock(){localStorage.removeItem(TOKEN_KEY);DATA=null;renderLock();}
+
+async function boot(){
+  document.getElementById("app").innerHTML='<div class="loading">Loading the platform control plane…</div>';
+  const requests=[
+    ["catalog",api("/api/admin/data")],
+    ["consoles",api("/api/admin/vendor-consoles")],
+    ["customers",api("/api/admin/customers")],
+    ["tos",api("/api/admin/tos")]
+  ];
+  const settled=await Promise.allSettled(requests.map(entry=>entry[1]));
+  DATA={catalog:null,consoles:[],customers:[],tos:{currentVersion:"",acceptances:[]},errors:[]};
+  settled.forEach((result,index)=>{
+    const key=requests[index][0];
+    if(result.status==="rejected"){DATA.errors.push(key+": "+result.reason.message);return;}
+    if(key==="catalog") DATA.catalog=result.value;
+    if(key==="consoles") DATA.consoles=result.value.consoles||[];
+    if(key==="customers") DATA.customers=result.value.customers||[];
+    if(key==="tos") DATA.tos=result.value;
+  });
+  if(!DATA.catalog){renderLock(DATA.errors[0]||"Platform data could not be loaded.");return;}
+  render();
+}
+function nav(){
+  return ["platform","vendors","access","compliance"].map(id=>
+    '<button class="tab '+(TAB===id?"on":"")+'" role="tab" aria-controls="adminPanel" tabindex="'+(TAB===id?"0":"-1")+'" aria-selected="'+(TAB===id)+'" onclick="showTab(\''+id+'\')">'+
+    id[0].toUpperCase()+id.slice(1)+'</button>').join("");
+}
+function showTab(tab){TAB=tab;render();}
+function tabKeys(event){
+  if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;
+  const tabs=[...event.currentTarget.querySelectorAll('[role="tab"]')],current=tabs.indexOf(document.activeElement);
+  if(current<0)return;event.preventDefault();
+  const next=event.key==="Home"?0:event.key==="End"?tabs.length-1:(current+(event.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length;
+  tabs[next].click();setTimeout(()=>document.querySelectorAll('[role="tab"]')[next].focus(),0);
+}
+function render(){
+  const views={platform:platformView,vendors:vendorsView,access:accessView,compliance:complianceView};
+  document.getElementById("app").innerHTML=
+    '<header class="top"><div class="brand">Remote POS<small>Platform administration</small></div><button class="lockbtn" onclick="lock()">Lock</button></header>'+
+    '<nav class="tabs" role="tablist" aria-label="Platform admin sections" onkeydown="tabKeys(event)">'+nav()+'</nav>'+
+    '<main class="wrap" id="adminPanel" role="tabpanel">'+(DATA.errors.length?'<div class="notice" role="alert">Some records could not load: '+esc(DATA.errors.join(" · "))+'</div>':"")+views[TAB]()+'</main>';
+}
+function platformView(){
+  const p=DATA.catalog.platform||{};
+  return '<div class="pagehead"><div><h1>Platform</h1><p class="lede">Global commercial and routing settings for every vendor on Remote POS.</p></div><span class="status good">Targeted administration</span></div>'+
+    '<section class="panel" aria-label="Platform configuration"><div class="config-form">'+
+      fieldHtml("platformName","Platform name",p.name||"",'maxlength="120" required')+
+      fieldHtml("platformFee","Application fee (%)",String(p.applicationFeePercent??0),'type="number" min="0" max="25" step="0.01" required')+
+      fieldHtml("platformCurrency","Currency",p.currency||"USD",'maxlength="3" autocapitalize="characters" required')+
+      fieldHtml("platformDomain","Base domain",p.baseDomain||"",'placeholder="vendors.example.com" maxlength="255"')+
+      '<label class="check wide"><input id="platformShipping" type="checkbox" '+(p.collectShipping?"checked":"")+'> Collect shipping addresses during checkout</label>'+
+      '<div class="form-actions"><button class="btn primary" onclick="savePlatform()">Save platform settings</button></div>'+
+    '</div></section>'+
+    '<section class="section"><div class="sectionhead"><h2>Administration boundary</h2></div><div class="panel">'+
+      dataRow("Catalog operations","Vendor-owned","Routine product changes belong in each vendor console.")+
+      dataRow("Payment operations","Vendor-owned","QR and web checkout belong in each vendor console.")+
+      dataRow("Platform changes","Master controlled","Saved through the targeted platform route.")+
+    '</div></section>';
+}
+function fieldHtml(id,label,value,attributes=""){
+  return '<div class="field"><label for="'+id+'">'+esc(label)+'</label><input id="'+id+'" value="'+esc(value)+'" '+attributes+'></div>';
+}
+async function reloadCatalog(){DATA.catalog=await api("/api/admin/data");}
+async function savePlatform(){
+  const payload={
+    name:document.getElementById("platformName").value.trim(),
+    applicationFeePercent:Number(document.getElementById("platformFee").value),
+    currency:document.getElementById("platformCurrency").value.trim(),
+    baseDomain:document.getElementById("platformDomain").value.trim(),
+    collectShipping:document.getElementById("platformShipping").checked
+  };
+  try{await api("/api/admin/platform",{method:"PATCH",body:JSON.stringify(payload)});await reloadCatalog();render();flash("Platform settings saved.");}
+  catch(error){flash(error.message);}
+}
+function dataRow(label,value,note){
+  return '<div class="row"><div class="label">'+esc(label)+'</div><div class="value">'+value+'</div><div class="small muted">'+esc(note)+'</div></div>';
+}
+function vendorsView(){
+  const tenants=DATA.catalog.tenants||[];
+  return '<div class="pagehead"><div><h1>Vendors</h1><p class="lede">Create vendors and manage platform-owned identity and Stripe configuration without entering their daily catalog workflow.</p></div><span class="status good">Targeted administration</span></div>'+
+    '<section class="section"><div class="sectionhead"><h2>Add vendor</h2><span class="small muted">Vendor ID becomes the URL slug</span></div><div class="panel"><div class="config-form">'+
+      fieldHtml("newVendorId","Vendor ID","",'placeholder="sunrise-bakes" maxlength="80" required')+
+      fieldHtml("newVendorName","Vendor name","",'maxlength="160" required')+
+      fieldHtml("newVendorStripe","Stripe connected account","",'placeholder="acct_…" maxlength="255"')+
+      '<div class="form-actions"><button class="btn primary" onclick="createVendor()">Add vendor</button></div></div></div></section>'+
+    '<section class="section"><div class="sectionhead"><h2>Vendor directory</h2><span class="small muted">'+tenants.length+' configured</span></div><div class="panel">'+
+      (tenants.length?tenants.map(vendorRow).join(""):'<div class="empty">No vendors are configured.</div>')+'</div></section>';
+}
+function vendorRow(t){
+  const account=t.stripeAccountId||"";
+  const ready=account&&!/REPLACE_WITH/.test(account);
+  const hasConsole=DATA.consoles.some(c=>c.tenant_id===t.id);
+  return '<div class="vendor"><div><div class="vendor-name">'+esc(t.name)+'</div><code>'+esc(t.id)+'</code></div>'+
+    '<div class="account"><div class="small muted">Connected account</div><code>'+esc(account||"Not assigned")+'</code></div>'+
+    '<span class="status '+(ready?"good":"bad")+'">'+(ready?"Stripe ready":"Needs Stripe")+'</span>'+
+    '<div><span class="status '+(hasConsole?"good":"warn")+'">'+(hasConsole?"Access issued":"No console")+'</span><div class="small muted" style="margin-top:6px">'+(t.products||[]).length+' products</div></div>'+
+    '<button class="btn" onclick="toggleVendorEdit(\''+esc(t.id)+'\')">'+(EDIT_VENDOR===t.id?"Close":"Edit")+'</button></div>'+
+    (EDIT_VENDOR===t.id?vendorEdit(t):"");
+}
+function vendorEdit(t){
+  return '<div class="vendor-edit"><div class="config-form">'+
+    fieldHtml("editName","Vendor name",t.name||"",'maxlength="160" required')+
+    fieldHtml("editStripe","Stripe connected account",t.stripeAccountId||"",'placeholder="acct_…" maxlength="255"')+
+    '<div class="form-actions"><button class="btn" onclick="toggleVendorEdit(null)">Cancel</button><button class="btn primary" onclick="saveVendor(\''+esc(t.id)+'\')">Save vendor</button></div></div></div>';
+}
+function toggleVendorEdit(id){EDIT_VENDOR=EDIT_VENDOR===id?null:id;render();}
+async function createVendor(){
+  const payload={
+    id:document.getElementById("newVendorId").value.trim(),name:document.getElementById("newVendorName").value.trim(),
+    stripeAccountId:document.getElementById("newVendorStripe").value.trim()
+  };
+  try{const result=await api("/api/admin/vendors",{method:"POST",body:JSON.stringify(payload)});await reloadCatalog();EDIT_VENDOR=result.id;render();flash("Vendor added.");}
+  catch(error){flash(error.message);}
+}
+async function saveVendor(id){
+  const payload={name:document.getElementById("editName").value.trim(),stripeAccountId:document.getElementById("editStripe").value.trim()};
+  try{await api("/api/admin/vendors/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify(payload)});await reloadCatalog();EDIT_VENDOR=null;render();flash("Vendor settings saved.");}
+  catch(error){flash(error.message);}
+}
+function accessView(){
+  return '<div class="pagehead"><div><h1>Access</h1><p class="lede">Issue scoped credentials for each vendor’s inventory and QR/web checkout console.</p></div><span class="status good">Master controlled</span></div>'+
+    '<div id="secret" class="secret" aria-live="polite"></div>'+
+    '<section class="section"><div class="sectionhead"><h2>Vendor consoles</h2><span class="small muted">Tokens are shown once</span></div>'+
+      '<div class="panel"><div class="form">'+vendorSelect("consoleTenant","Vendor")+
+      '<div class="field"><label for="consoleNote">Purpose</label><input id="consoleNote" value="Inventory and web POS" disabled></div>'+
+      '<button class="btn primary" onclick="issueConsole()">Create or replace token</button></div>'+
+      consoleTable()+'</div></section>';
+}
+function vendorSelect(id,label){
+  const options=(DATA.catalog.tenants||[]).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join("");
+  return '<div class="field"><label for="'+id+'">'+esc(label)+'</label><select id="'+id+'">'+options+'</select></div>';
+}
+function consoleTable(){
+  if(!DATA.consoles.length)return '<div class="empty">No vendor console credentials have been issued.</div>';
+  return '<div class="tablewrap"><table><thead><tr><th>Vendor</th><th>Issued</th><th>Last used</th><th>Status</th></tr></thead><tbody>'+
+    DATA.consoles.map(c=>'<tr><td><code>'+esc(c.tenant_id)+'</code></td><td>'+esc(date(c.created_at))+'</td><td>'+esc(date(c.last_seen))+'</td><td><span class="status good">Active</span></td></tr>').join("")+
+    '</tbody></table></div>';
+}
+async function issueConsole(){
+  const tenant=document.getElementById("consoleTenant").value;
+  if(!tenant)return flash("Choose a vendor first.");
+  try{
+    const result=await api("/api/admin/vendor-console",{method:"POST",body:JSON.stringify({tenant})});
+    showSecret("Vendor console token",result.token);
+    const fresh=await api("/api/admin/vendor-consoles");DATA.consoles=fresh.consoles||[];render();
+    showSecret("Vendor console token",result.token);
+  }catch(error){flash(error.message);}
+}
+function showSecret(label,value){
+  const box=document.getElementById("secret");if(!box)return;
+  box.innerHTML='<div><div class="small muted">'+esc(label)+' · copy now, it cannot be recovered</div><code>'+esc(value||"")+'</code></div><button class="btn" onclick="copySecret(\''+esc(value||"")+'\')">Copy token</button>';
+  box.classList.add("on");
+}
+async function copySecret(value){
+  try{await navigator.clipboard.writeText(value);flash("Token copied.");}
+  catch(_error){flash("Select and copy the token manually.");}
+}
+function complianceView(){
+  const tos=DATA.tos||{acceptances:[]};
+  return '<div class="pagehead"><div><h1>Compliance</h1><p class="lede">Platform evidence for current terms acceptance and checkout customer capture.</p></div><span class="status warn">Export unavailable</span></div>'+
+    '<section class="section"><div class="sectionhead"><h2>Terms acceptance</h2><span class="status">'+esc(tos.currentVersion||"Version unavailable")+'</span></div>'+
+      '<div class="panel">'+tosTable(tos.acceptances||[])+'</div></section>'+
+    '<section class="section"><div class="sectionhead"><h2>Recent customer capture</h2><span class="small muted">Latest 50 of '+DATA.customers.length+'</span></div>'+
+      '<div class="notice">This table contains personal data. Use it only for legitimate platform support and compliance work. Scoped vendor reporting is not implemented.</div>'+
+      '<div class="panel">'+customerTable(DATA.customers.slice(0,50))+'</div></section>';
+}
+function tosTable(rows){
+  if(!rows.length)return '<div class="empty">No Terms of Service acceptances are recorded.</div>';
+  return '<div class="tablewrap"><table><thead><tr><th>Accepted</th><th>Version</th><th>Vendor</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td>'+esc(date(r.accepted_at))+'</td><td><code>'+esc(r.tos_version)+'</code></td><td>'+esc(r.tenant_id||"Platform")+'</td></tr>').join("")+
+    '</tbody></table></div>';
+}
+function customerTable(rows){
+  if(!rows.length)return '<div class="empty">No customer records have been captured.</div>';
+  return '<div class="tablewrap"><table><thead><tr><th>Captured</th><th>Vendor</th><th>Customer</th><th>Contact</th><th>Amount</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td>'+esc(date(r.captured_at))+'</td><td>'+esc(r.tenant_id||"Unknown")+'</td><td>'+esc(r.name||"Not supplied")+'</td><td>'+esc(r.email||r.phone||"Not supplied")+'</td><td>'+esc(money(r.amount_total,r.currency))+'</td></tr>').join("")+
+    '</tbody></table></div>';
+}
+if(!token())renderLock();else boot();
+</script>
+</body>
+</html>

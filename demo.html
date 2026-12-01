@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EdgeForge - Mobile Checkout Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  /* Phone frame wrapper */
+  html {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Phone bezel */
+  #phone-frame {
+    width: 375px;
+    height: 812px;
+    background: #000;
+    border-radius: 50px;
+    padding: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.8), inset 0 0 0 12px #000;
+    position: relative;
+  }
+
+  /* Phone screen */
+  #phone-frame::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 25px;
+    background: #000;
+    border-radius: 0 0 25px 25px;
+    z-index: 10;
+  }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #fff;
+    color: #1a1a1a;
+    -webkit-font-smoothing: antialiased;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Page container */
+  .page {
+    display: none;
+    width: 100%;
+    height: 100vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
+    padding-bottom: 80px;
+  }
+  .page.active {
+    display: block;
+    animation: fadeIn .3s ease-in-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+  }
+  .logo {
+    font-weight: 600;
+    font-size: 18px;
+    color: #16735b;
+  }
+  .lang-toggle {
+    background: #fff;
+    border: 1px solid #e5e1d8;
+    border-radius: 8px;
+    display: flex;
+    gap: 0;
+  }
+  .lang-btn {
+    padding: 6px 10px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    color: #6b6660;
+    transition: all .2s;
+  }
+  .lang-btn.active {
+    background: #16735b;
+    color: #fff;
+  }
+  .lang-btn:first-child { border-radius: 8px 0 0 8px; }
+  .lang-btn:last-child { border-radius: 0 8px 8px 0; }
+
+  /* QR Landing Page */
+  .qr-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+    padding: 40px 16px;
+  }
+  .qr-frame {
+    background: #fafaf8;
+    padding: 24px;
+    border-radius: 12px;
+    margin: 40px 0;
+    box-shadow: 0 4px 16px rgba(0,0,0,.08);
+  }
+  .qr-code {
+    width: 200px;
+    height: 200px;
+    background: #fff;
+    border: 2px solid #e5e1d8;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+  }
+  .qr-code svg {
+    width: 180px;
+    height: 180px;
+  }
+  .qr-landing h1 {
+    font-size: 28px;
+    margin: 24px 0 8px;
+  }
+  .qr-landing p {
+    color: #6b6660;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* Product page */
+  .product-header {
+    margin-bottom: 24px;
+  }
+  .product-image {
+    width: 100%;
+    height: 300px;
+    background: #f0ede6;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .product-info h1 {
+    font-size: 24px;
+    margin: 0 0 12px;
+    font-weight: 600;
+  }
+  .product-price {
+    font-size: 28px;
+    font-weight: 600;
+    margin: 12px 0 16px;
+  }
+  .product-desc {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #6b6660;
+    margin-bottom: 24px;
+  }
+
+  /* Quantity */
+  .qty-section {
+    margin: 24px 0;
+  }
+  .qty-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #6b6660;
+    margin-bottom: 12px;
+  }
+  .qty-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fafaf8;
+    padding: 8px;
+    border-radius: 8px;
+    width: fit-content;
+  }
+  .qty-control button {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #e5e1d8;
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .qty-control button:active { transform: scale(.95); }
+  .qty-display {
+    min-width: 40px;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  /* Payment buttons */
+  .payment-section {
+    margin: 32px 0;
+  }
+  .payment-btn {
+    width: 100%;
+    padding: 18px 16px;
+    border: 2px solid #000;
+    background: #fff;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    margin-bottom: 14px;
+    transition: all .15s;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .payment-btn:active {
+    background: #f0f0f0;
+    transform: scale(.98);
+    box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  }
+  .payment-btn:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,.12);
+  }
+  .payment-btn svg {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+  .payment-btn-text {
+    text-align: left;
+    flex: 1;
+  }
+  .payment-btn-name {
+    font-weight: 600;
+    font-size: 16px;
+    color: #000;
+  }
+  .payment-btn-desc {
+    font-size: 13px;
+    color: #666;
+    margin-top: 2px;
+  }
+
+  /* Checkout details page */
+  .checkout-card {
+    background: #fafaf8;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+  .checkout-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .checkout-row:last-child {
+    margin-bottom: 0;
+    font-weight: 600;
+    border-top: 1px solid #e5e1d8;
+    padding-top: 12px;
+    margin-top: 12px;
+  }
+  .form-section {
+    margin: 24px 0;
+  }
+  .form-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #6b6660;
+    margin-bottom: 8px;
+  }
+  .form-group {
+    margin-bottom: 16px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e5e1d8;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* Processing overlay */
+  .processing-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .processing-overlay.active {
+    display: flex;
+  }
+  .spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-top: 4px solid #fff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 16px;
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  .processing-text {
+    text-align: center;
+    color: #fff;
+  }
+  .processing-text h2 {
+    font-size: 18px;
+    margin: 0 0 8px;
+  }
+  .processing-text p {
+    font-size: 14px;
+    opacity: .8;
+    margin: 0;
+  }
+
+  /* Confirmation page */
+  .confirmation-icon {
+    width: 80px;
+    height: 80px;
+    background: rgba(13, 110, 68, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 24px auto;
+    font-size: 40px;
+  }
+  .confirmation-message {
+    background: rgba(13, 110, 68, 0.1);
+    border: 1px solid rgba(13, 110, 68, 0.2);
+    color: #0d6e44;
+    padding: 14px 16px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 24px;
+  }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-primary {
+    background: #16735b;
+    color: #fff;
+  }
+  .btn-primary:active { transform: scale(.98); }
+  .btn-secondary {
+    background: #fff;
+    color: #1a1a1a;
+    border: 1.5px solid #e5e1d8;
+  }
+  .btn-secondary:active { background: #f9f7f4; }
+
+  /* Back button */
+  .back-btn {
+    display: inline-block;
+    color: #6b6660;
+    text-decoration: none;
+    font-size: 14px;
+    margin-top: 16px;
+    cursor: pointer;
+  }
+  .back-btn:hover { color: #1a1a1a; }
+</style>
+</head>
+<body>
+
+<div class="processing-overlay" id="processingOverlay">
+  <div class="processing-text">
+    <div class="spinner"></div>
+    <h2 data-en="Processing Payment" data-es="Procesando Pago"></h2>
+    <p data-en="Please wait..." data-es="Por favor espere..."></p>
+  </div>
+</div>
+
+<!-- Page 1: Price Tag with QR Code (Event Display) -->
+<div class="page active" id="page-qr">
+  <div class="qr-container qr-landing" style="padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+
+    <!-- Price Tag ONLY -->
+    <div style="background: #f4e8d8; border: 3px solid #d4b896; border-radius: 12px; padding: 28px 24px; max-width: 280px; box-shadow: 0 8px 16px rgba(0,0,0,.15); text-align: center;">
+      <h2 style="font-size: 20px; margin: 0 0 8px; font-weight: 600;" data-en="Laser Engraved Walnut Plaque" data-es="Placa de Nogal Grabada"></h2>
+      <div style="font-size: 36px; font-weight: 700; margin: 12px 0 24px; color: #16735b;">$49.99</div>
+
+      <!-- QR Code Box -->
+      <div style="background: white; padding: 18px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+        <div class="qr-code" style="width: 160px; height: 160px;">
+          <svg viewBox="0 0 200 200"><rect fill="white" width="200" height="200"/><rect fill="black" x="20" y="20" width="160" height="160" opacity="0.1"/><text x="100" y="105" text-anchor="middle" font-size="14" fill="black" opacity="0.5">QR Code</text></svg>
+        </div>
+        <small style="color: #6b6660; font-size: 13px; font-weight: 500;" data-en="Scan to checkout" data-es="Escanea para comprar"></small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 2: Product Page -->
+<div class="page" id="page-product">
+  <div class="header">
+    <div class="logo">EdgeForge</div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLanguage('en')">EN</button>
+      <button class="lang-btn" onclick="setLanguage('es')">ES</button>
+    </div>
+  </div>
+
+  <div class="product-header">
+    <div class="product-image">
+      <img src="demo-product.png" alt="Laser Engraved Walnut Plaque">
+    </div>
+
+    <div class="product-info">
+      <h1 data-en="Laser Engraved Walnut Plaque" data-es="Placa de Nogal Grabada con Láser"></h1>
+      <div class="product-price">$49.99</div>
+      <p class="product-desc" data-en="Beautiful hand-crafted walnut plaque with professional laser engraving. Perfect for commemorating special moments." data-es="Hermosa placa de nogal hecha a mano con grabado láser profesional."></p>
+    </div>
+
+    <div class="qty-section">
+      <div class="qty-label" data-en="Quantity" data-es="Cantidad"></div>
+      <div class="qty-control">
+        <button onclick="decreaseQty()">−</button>
+        <div class="qty-display" id="qty">1</div>
+        <button onclick="increaseQty()">+</button>
+      </div>
+    </div>
+
+    <div class="payment-section">
+      <div class="qty-label" data-en="Payment Method" data-es="Método de Pago"></div>
+
+      <button class="payment-btn" onclick="goToCheckout('apple')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.31-3.14-2.53C4.25 17.12 3.75 13.63 5.1 11.46c.65-1.09 1.85-1.84 3.19-1.86 1.23-.02 2.39.86 3.11.86.72 0 2.05-.85 3.44-.72 1.45.13 2.84.72 3.44 1.86-.33.25-1.78 1.14-1.78 3.02 0 2.18 1.9 2.92 1.88 2.96-.1.27-.77 1.02-2.29 1.02-.56.02-1.1-.15-1.62-.41z M12.07 5.22c.48-.64.46-1.45.08-2.14-.4-.57-1.33-.72-1.98-.15-.32.27-.52.71-.48 1.15.04.46.45.84.92.88.03 0 .05 0 .08 0 .59-.02 1.09-.46 1.38-1.07z"/></svg>
+        <div class="payment-btn-text">
+          <div class="payment-btn-name">Apple Pay</div>
+          <div class="payment-btn-desc" data-en="Fast, secure payment" data-es="Pago rápido y seguro"></div>
+        </div>
+      </button>
+
+      <button class="payment-btn" onclick="goToCheckout('google')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        <div class="payment-btn-text">
+          <div class="payment-btn-name">Google Pay</div>
+          <div class="payment-btn-desc" data-en="Quick checkout" data-es="Checkout rápido"></div>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Page 3: Checkout Details -->
+<div class="page" id="page-checkout">
+  <div class="header">
+    <div class="logo">EdgeForge</div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLanguage('en')">EN</button>
+      <button class="lang-btn" onclick="setLanguage('es')">ES</button>
+    </div>
+  </div>
+
+  <h1 style="font-size: 24px; margin: 24px 0 16px;" data-en="Order Summary" data-es="Resumen del Pedido"></h1>
+
+  <div class="checkout-card">
+    <div class="checkout-row">
+      <span data-en="Laser Engraved Walnut Plaque" data-es="Placa de Nogal Grabada"></span>
+      <span>$49.99</span>
+    </div>
+    <div class="checkout-row">
+      <span id="checkout-qty" data-en="Qty: 1" data-es="Cantidad: 1"></span>
+      <span id="checkout-total">$49.99</span>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <div class="form-label" data-en="Shipping Address" data-es="Dirección de Envío"></div>
+    <div class="form-group">
+      <label data-en="Full Name" data-es="Nombre Completo"></label>
+      <input type="text" placeholder="John Doe" value="John Doe">
+    </div>
+    <div class="form-group">
+      <label data-en="Email" data-es="Correo Electrónico"></label>
+      <input type="email" placeholder="john@example.com" value="john@example.com">
+    </div>
+    <div class="form-group">
+      <label data-en="Address" data-es="Dirección"></label>
+      <input type="text" placeholder="123 Main St" value="123 Main Street">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label data-en="City" data-es="Ciudad"></label>
+        <input type="text" placeholder="New York" value="New York">
+      </div>
+      <div class="form-group">
+        <label data-en="ZIP" data-es="CP"></label>
+        <input type="text" placeholder="10001" value="10001">
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="processCheckout()" style="margin: 24px 0;" data-en="Pay $49.99" data-es="Pagar $49.99"></button>
+  <a href="#" class="back-btn" onclick="goToProduct(); return false;" data-en="← Back" data-es="← Atrás"></a>
+</div>
+
+<!-- Page 4: Confirmation -->
+<div class="page" id="page-confirmation">
+  <div class="header">
+    <div class="logo">EdgeForge</div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLanguage('en')">EN</button>
+      <button class="lang-btn" onclick="setLanguage('es')">ES</button>
+    </div>
+  </div>
+
+  <div class="confirmation-icon">✓</div>
+  <div class="confirmation-message" data-en="Order confirmed! Your purchase was successful." data-es="¡Pedido confirmado! Su compra fue exitosa."></div>
+
+  <h1 style="font-size: 24px; text-align: center; margin: 24px 0;" data-en="Thank You!" data-es="¡Gracias!"></h1>
+
+  <div class="checkout-card">
+    <div class="checkout-row">
+      <span data-en="Order Number:" data-es="Número de Pedido:"></span>
+      <strong id="order-number">#123456</strong>
+    </div>
+    <div class="checkout-row">
+      <span data-en="Amount:" data-es="Monto:"></span>
+      <strong id="final-total">$49.99</strong>
+    </div>
+    <div class="checkout-row">
+      <span data-en="Payment Method:" data-es="Método:"></span>
+      <span id="payment-method">Apple Pay</span>
+    </div>
+  </div>
+
+  <p style="text-align: center; color: #6b6660; font-size: 14px; margin: 24px 0;" data-en="A confirmation has been sent to your email. Your order will be ready soon." data-es="Se ha enviado una confirmación a tu correo. Tu pedido estará listo pronto."></p>
+
+  <button class="btn btn-primary" onclick="restart()" data-en="Start Over" data-es="Comenzar de Nuevo"></button>
+</div>
+
+<script>
+  let quantity = 1;
+  let currentLang = localStorage.getItem('language') || 'en';
+
+  function setLanguage(lang) {
+    currentLang = lang;
+    localStorage.setItem('language', lang);
+    updateLanguage();
+  }
+
+  function updateLanguage() {
+    document.querySelectorAll('[data-en][data-es]').forEach(el => {
+      el.textContent = el.getAttribute(`data-${currentLang}`);
+    });
+  }
+
+  function updateLangButtons() {
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`.lang-btn[onclick="setLanguage('${currentLang}')"]`)?.classList.add('active');
+  }
+
+  function increaseQty() {
+    if (quantity < 10) quantity++;
+    updateQtyDisplay();
+  }
+
+  function decreaseQty() {
+    if (quantity > 1) quantity--;
+    updateQtyDisplay();
+  }
+
+  function updateQtyDisplay() {
+    document.getElementById('qty').textContent = quantity;
+    const qtyLabel = currentLang === 'es' ? `Cantidad: ${quantity}` : `Qty: ${quantity}`;
+    document.getElementById('checkout-qty').textContent = qtyLabel;
+    const total = (49.99 * quantity).toFixed(2);
+    document.getElementById('checkout-total').textContent = `$${total}`;
+    document.getElementById('final-total').textContent = `$${total}`;
+  }
+
+  function goToProduct() {
+    switchPage('page-qr', 'page-product');
+    updateLangButtons();
+    updateLanguage();
+  }
+
+  function goToCheckout(method) {
+    updateQtyDisplay();
+    switchPage('page-product', 'page-checkout');
+    updateLangButtons();
+    updateLanguage();
+  }
+
+  function processCheckout() {
+    document.getElementById('processingOverlay').classList.add('active');
+
+    setTimeout(() => {
+      document.getElementById('processingOverlay').classList.remove('active');
+      const orderNumber = Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('order-number').textContent = `#${orderNumber}`;
+      switchPage('page-checkout', 'page-confirmation');
+      updateLangButtons();
+      updateLanguage();
+    }, 3500);
+  }
+
+  function restart() {
+    quantity = 1;
+    switchPage('page-confirmation', 'page-qr');
+    updateLanguage();
+  }
+
+  function switchPage(from, to) {
+    document.getElementById(from).classList.remove('active');
+    document.getElementById(to).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  // Initialize
+  updateLanguage();
+</script>
+
+</body>
+</html>

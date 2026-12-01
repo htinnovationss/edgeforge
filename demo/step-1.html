@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Product — EdgeForge Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f8f8f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .modal-container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+      max-width: 500px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    .modal-header h2 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #999;
+      padding: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .modal-close:hover {
+      background: #f0f0f0;
+    }
+
+    .modal-content {
+      padding: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e5e5e5;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #ff6b35;
+      box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .image-preview {
+      width: 100%;
+      height: 180px;
+      background: #f0f0f0;
+      border: 2px dashed #ddd;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .image-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      background: #ddd;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .toggle-switch.active {
+      background: #ff6b35;
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: left 0.2s;
+    }
+
+    .toggle-switch.active::after {
+      left: 22px;
+    }
+
+    .modal-footer {
+      padding: 24px;
+      border-top: 1px solid #e5e5e5;
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #ff6b35;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #e55a24;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #1a1a1a;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e5e5;
+    }
+
+    .typing-cursor {
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .status-message {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .success-check {
+      color: #4caf50;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="modal-container">
+    <div class="modal-header">
+      <h2>Add Your Product</h2>
+      <button class="modal-close" id="closeBtn">&times;</button>
+    </div>
+
+    <div class="modal-content">
+      <form id="productForm">
+        <div class="form-group">
+          <label for="productName">Product Name</label>
+          <input type="text" id="productName" placeholder="Enter product name" />
+          <span class="typing-cursor" id="nameCursor">|</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="price">Price</label>
+            <input type="text" id="price" placeholder="$0.00" />
+          </div>
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="">Select category</option>
+              <option value="home">Home & Decor</option>
+              <option value="jewelry">Jewelry</option>
+              <option value="accessories">Accessories</option>
+              <option value="art">Art & Craft</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" placeholder="Describe your product"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Product Image</label>
+          <div class="image-preview" id="imagePreview">
+            <img id="previewImg" style="display: none;" />
+            <span id="placeholderText">Image preview</span>
+          </div>
+        </div>
+
+        <div class="toggle-group">
+          <button type="button" class="toggle-switch" id="variantsToggle"></button>
+          <label for="variantsToggle" style="margin: 0; font-weight: 500;">Has variants (sizes, colors, etc.)</label>
+        </div>
+
+        <div id="variantsFields" style="display: none;">
+          <div class="form-group">
+            <label for="variants">Variant List</label>
+            <input type="text" id="variants" placeholder="e.g., Small, Medium, Large" />
+          </div>
+        </div>
+
+        <div class="status-message" id="statusMessage"></div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+      <button type="button" class="btn btn-primary" id="saveBtn">Save Product</button>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('productForm');
+    const nameInput = document.getElementById('productName');
+    const priceInput = document.getElementById('price');
+    const categorySelect = document.getElementById('category');
+    const descriptionInput = document.getElementById('description');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    const placeholderText = document.getElementById('placeholderText');
+    const variantsToggle = document.getElementById('variantsToggle');
+    const variantsFields = document.getElementById('variantsFields');
+    const statusMessage = document.getElementById('statusMessage');
+    const saveBtn = document.getElementById('saveBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const nameCursor = document.getElementById('nameCursor');
+
+    // Demo data
+    const demoData = {
+      name: 'Laser Engraved Hardwood Plaque',
+      price: '$49.99',
+      description: 'Precision laser-engraved on sustainably harvested natural hardwood. Hand-finished with organic beeswax.',
+      category: 'home',
+      image: 'https://edgeforge.works/demo/qr-code.svg'
+    };
+
+    let animationPlaying = true;
+
+    function closeModal() {
+      window.setTimeout(() => {
+        if (window.parent !== window) {
+          window.parent.postMessage({ action: 'closeModal' }, '*');
+        } else {
+          window.close();
+        }
+      }, 500);
+    }
+
+    function handleClose() {
+      closeModal();
+    }
+
+    closeBtn.addEventListener('click', handleClose);
+    cancelBtn.addEventListener('click', handleClose);
+
+    // Type animation
+    function typeText(element, text, speed = 50) {
+      return new Promise(resolve => {
+        element.value = '';
+        let index = 0;
+
+        function type() {
+          if (index < text.length && animationPlaying) {
+            element.value += text.charAt(index);
+            index++;
+            setTimeout(type, speed);
+          } else if (index >= text.length) {
+            resolve();
+          }
+        }
+        type();
+      });
+    }
+
+    async function runDemo() {
+      // Type product name
+      await typeText(nameInput, demoData.name, 40);
+
+      // Type price
+      await typeText(priceInput, demoData.price, 60);
+
+      // Select category
+      await new Promise(r => setTimeout(r, 300));
+      categorySelect.value = demoData.category;
+
+      // Type description
+      await typeText(descriptionInput, demoData.description, 25);
+
+      // Load image
+      await new Promise(r => setTimeout(r, 300));
+      previewImg.src = demoData.image;
+      previewImg.style.display = 'block';
+      placeholderText.style.display = 'none';
+
+      // Show success message
+      await new Promise(r => setTimeout(r, 500));
+      statusMessage.innerHTML = '<span class="success-check">✓ Product ready to save</span>';
+
+      animationPlaying = false;
+
+      // Auto-close after showing success
+      await new Promise(r => setTimeout(r, 1000));
+      if (animationPlaying === false) {
+        closeModal();
+      }
+    }
+
+    saveBtn.addEventListener('click', () => {
+      animationPlaying = false;
+      statusMessage.innerHTML = '<span class="success-check">✓ Product saved successfully</span>';
+      setTimeout(closeModal, 800);
+    });
+
+    variantsToggle.addEventListener('click', (e) => {
+      e.preventDefault();
+      variantsToggle.classList.toggle('active');
+      variantsFields.style.display = variantsToggle.classList.contains('active') ? 'block' : 'none';
+    });
+
+    // Start animation when modal loads
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(runDemo, 300);
+    });
+
+    // Fallback in case DOMContentLoaded already fired
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(runDemo, 300);
+      });
+    } else {
+      setTimeout(runDemo, 300);
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,59 @@
+{
+  // ------------------------------------------------------------------
+  // remote-pos Worker configuration
+  //
+  // SECRETS ARE NOT STORED HERE. The following are set as encrypted
+  // secrets via `wrangler secret put <NAME>`, never as plain vars:
+  //   - STRIPE_SECRET_KEY      (Stripe API secret key)
+  //   - STRIPE_PUBLISHABLE_KEY (Stripe Connect.js publishable key)
+  //   - STRIPE_WEBHOOK_SECRET  (Stripe webhook signing secret)
+  //   - ADMIN_TOKEN            (bearer token gating /api/admin/*)
+  //   - ETSY_CLIENT_ID         (Etsy app keystring / OAuth client id)
+  //   - ETSY_API_KEY           (Etsy keystring:shared_secret for x-api-key)
+  //   - ETSY_TOKEN_ENCRYPTION_KEY (32 random bytes, base64url encoded)
+  // Run e.g.: wrangler secret put STRIPE_SECRET_KEY
+  // ------------------------------------------------------------------
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "remote-pos",
+  "main": "src/index.js",
+  "compatibility_date": "2026-08-07",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "edgeforge.works", "custom_domain": true }
+  ],
+
+  // Static POS pages served from ./public. The Worker runs FIRST for the
+  // API, the dynamic catalog, and the health check; everything else
+  // (product.html, admin.html, assets, etc.) is served straight from disk.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/api/*", "/products.json", "/health"]
+  },
+
+  // D1: inventory, captured customers, and cash sales.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "remote-pos",
+      "database_id": "8f0e4693-614e-4209-b07d-0c2180b06a7b"
+    }
+  ],
+
+  "vars": {
+    "PUBLIC_URL": "",
+    // Must exactly match an HTTPS redirect URI registered in the Etsy app.
+    "ETSY_REDIRECT_URI": "https://remote-pos.htinnovations.workers.dev/api/vendor/etsy/oauth/callback"
+  }
+
+  // ------------------------------------------------------------------
+  // Per-vendor custom subdomains. Uncomment and set your zone so that
+  // each vendor is reachable at <vendor>.yourdomain.com (the Worker
+  // reads the Host header to resolve the tenant).
+  //
+  // "routes": [
+  //   { "pattern": "*.yourdomain.com/*", "zone_name": "yourdomain.com" }
+  // ]
+  // ------------------------------------------------------------------
+}

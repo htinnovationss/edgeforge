@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vendor Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--bg:#f6f5f2;--paper:#fff;--ink:#141414;--soft:#6b6660;--line:#e4e0d8;--accent:#16735b;--accent-ink:#fff;--good:#1c6b3f;--warn:#8a5a0a;--bad:#9b3c30;--shadow:0 18px 42px -28px rgba(28,24,18,.4)}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+  button,input,textarea,select{font:inherit}
+  button{cursor:pointer}
+  button:disabled{cursor:not-allowed;opacity:.48}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #005fcc;outline-offset:2px}
+  .top{position:sticky;top:0;z-index:10;background:rgba(246,245,242,.96);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+  @supports(backdrop-filter:blur(10px)){.top{backdrop-filter:blur(10px)}}
+  .brand{font-family:"Fraunces",serif;font-weight:500;font-size:19px}
+  .brand small{display:block;font-family:"Inter";font-size:12px;color:var(--soft);font-weight:500;margin-top:2px}
+  .lockbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;font-weight:700;font-size:13px;color:var(--ink)}
+  .topactions{display:flex;align-items:center;gap:8px}.setup-link{text-decoration:none}
+  .tabs{display:flex;gap:7px;padding:13px 16px 0;max-width:900px;margin:0 auto}
+  .tab{padding:10px 15px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--ink)}
+  .tab.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .wrap{max-width:900px;margin:0 auto;padding:18px 16px 56px}
+  .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:3px 2px 18px}
+  .section-head h1{font-family:"Fraunces",serif;font-size:30px;line-height:1.05;font-weight:500;margin:0}
+  .section-head p{color:var(--soft);font-size:14px;line-height:1.5;margin:7px 0 0;max-width:58ch}
+  input,textarea{font-size:14px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff;color:var(--ink);width:100%}
+  textarea{resize:vertical;min-height:72px}
+  .btn{border:none;border-radius:12px;padding:12px 16px;font-weight:700;font-size:14px;min-height:44px;color:var(--ink)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.ghost{background:#fff;border:1px solid var(--line)}
+  .btn.danger{background:#f6e9e5;color:var(--bad)}
+  .btn.wide{width:100%}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:var(--shadow)}
+  .settings{display:grid;gap:12px}
+  .field label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
+  .field small{display:block;color:var(--soft);font-size:12px;line-height:1.45;margin-top:5px}
+  .settings .row{display:grid;grid-template-columns:1fr 150px;gap:10px}
+  .save-row{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:14px}
+  .save-msg{margin-right:auto;color:var(--good);font-size:13px;font-weight:700}
+  .etsy{margin-top:14px}
+  .etsy-line{display:flex;align-items:center;gap:12px;justify-content:space-between}
+  .etsy-copy b{display:block;font-size:15px}
+  .etsy-copy span{display:block;color:var(--soft);font-size:13px;line-height:1.45;margin-top:4px}
+  .etsy-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .prod{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:11px;display:grid;grid-template-columns:66px 1fr auto;gap:13px;align-items:start}
+  .prod img{width:66px;height:66px;object-fit:cover;border-radius:11px;background:#eceae4}
+  .fields{display:grid;gap:8px}
+  .fields .r2{display:grid;grid-template-columns:1fr 120px;gap:8px}
+  .soldtoggle{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--soft)}
+  .soldtoggle input{width:auto}
+  .del{border:none;background:#f3efe8;color:#8a4a3f;border-radius:9px;padding:9px 10px;font-weight:700;font-size:13px;height:fit-content}
+  .prod-tools{display:grid;gap:7px;min-width:92px}.embedbtn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 10px;font-weight:700;font-size:13px}
+  .embed-dialog{width:min(760px,calc(100% - 28px));max-height:calc(100vh - 28px);border:0;border-radius:16px;padding:0;background:var(--paper);color:var(--ink);box-shadow:0 30px 90px rgba(0,0,0,.35)}.embed-dialog::backdrop{background:rgba(14,17,15,.68)}.embed-dialog-head{display:flex;align-items:start;justify-content:space-between;gap:18px;padding:22px 24px;border-bottom:1px solid var(--line)}.embed-dialog-head h2{font-family:"Fraunces",serif;font-size:27px;font-weight:500;margin:0}.embed-dialog-head p{color:var(--soft);font-size:13px;margin:6px 0 0}.embed-close{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;font-weight:700}.embed-dialog-body{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(280px,1.1fr);gap:22px;padding:22px 24px 24px}.embed-preview{width:100%;height:520px;border:0;background:transparent}.embed-code label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.embed-code textarea{min-height:150px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55}.embed-code p{color:var(--soft);font-size:13px;line-height:1.5}.embed-code .btn{width:100%;margin-top:10px}.embed-open{display:flex;text-decoration:none;align-items:center;justify-content:center}
+  .inventory-actions{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(246,245,242,0),rgba(246,245,242,.97) 32%);padding:22px 0 4px;display:flex;gap:10px;align-items:center;justify-content:flex-end}
+  .sell-layout{display:grid;grid-template-columns:minmax(280px,1.05fr) minmax(280px,.95fr);gap:16px;align-items:start}
+  .scanner-panel{background:#111;border-radius:16px;overflow:hidden;position:relative;aspect-ratio:4/5;min-height:390px;color:#fff}
+  .scanner-panel video{width:100%;height:100%;object-fit:cover;display:none}
+  .scanner-panel.live video{display:block}
+  .scanner-idle{position:absolute;inset:0;display:grid;place-items:center;padding:28px;text-align:center;background:radial-gradient(circle at 50% 37%,#303431 0,#171918 48%,#0c0d0c 100%)}
+  .scanner-panel.live .scanner-idle{display:none}
+  .camera-mark{width:86px;height:64px;border:2px solid rgba(255,255,255,.72);border-radius:16px;position:relative;margin:0 auto 21px}
+  .camera-mark:before{content:"";position:absolute;width:24px;height:24px;border:2px solid rgba(255,255,255,.72);border-radius:50%;left:29px;top:18px}
+  .camera-mark:after{content:"";position:absolute;width:22px;height:9px;border:2px solid rgba(255,255,255,.72);border-bottom:0;border-radius:6px 6px 0 0;left:12px;top:-10px}
+  .scanner-idle h2{font-family:"Fraunces",serif;font-size:25px;font-weight:500;margin:0 0 8px}
+  .scanner-idle p{font-size:13px;color:#c9cfcb;line-height:1.55;margin:0 0 18px;max-width:32ch}
+  .reticle{display:none;position:absolute;inset:19% 13%;border:3px solid #7fffcf;border-radius:20px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.18)}
+  .scanner-panel.live .reticle{display:block}
+  .scanhint{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(8,10,9,.78);padding:9px 12px;border-radius:10px;text-align:center;color:#fff;font-size:13px;line-height:1.35}
+  .scan-controls{display:flex;gap:9px;margin-top:10px}
+  .scan-controls .btn{flex:1}
+  .sale-column{min-width:0}
+  .cart-shell{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}
+  .cart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px}
+  .cart-head h2{font-family:"Fraunces",serif;font-weight:500;font-size:23px;margin:0}
+  .cart-head button{border:0;background:none;color:var(--bad);font-weight:700;padding:8px}
+  .empty{color:var(--soft);text-align:center;padding:30px 12px;line-height:1.55}
+  .cartlist{margin-top:8px}
+  .citem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .citem:last-child{border-bottom:0}
+  .cname{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cprice{display:block;color:var(--soft);font-size:13px;margin-top:4px}
+  .cline-actions{display:flex;align-items:center;gap:8px}
+  .stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .stepper button{border:0;background:#f7f5f1;width:38px;height:38px;font-size:20px;color:var(--ink)}
+  .stepper output{min-width:31px;text-align:center;font-weight:700}
+  .remove{border:0;background:none;color:var(--bad);padding:9px;font-weight:700}
+  .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+  .total span:first-child{color:var(--soft);font-size:14px}
+  .total strong{font-family:"Fraunces",serif;font-size:27px;font-weight:500}
+  .checkout-btn{margin-top:13px}
+  .manual{margin-top:13px;background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:14px}
+  .manual summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  .manual summary::-webkit-details-marker{display:none}
+  .manual summary:after{content:"+";font-size:20px;color:var(--soft)}
+  .manual[open] summary:after{content:"−"}
+  .manual input{margin:12px 0 8px}
+  .picker{display:grid;gap:6px;max-height:280px;overflow:auto}
+  .pick{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:#f7f5f1;border-radius:10px;padding:10px 11px;text-align:left;color:var(--ink)}
+  .pick b{display:block;font-size:14px}
+  .pick small{display:block;color:var(--soft);font-size:12px;margin-top:2px}
+  .pick span{font-weight:700;color:var(--accent)}
+  .pick.sold{opacity:.5}
+  .handoff{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;box-shadow:var(--shadow)}
+  .handoff h2{font-family:"Fraunces",serif;font-size:28px;font-weight:500;margin:0}
+  .handoff p{color:var(--soft);font-size:14px;line-height:1.55;margin:8px auto 15px;max-width:45ch}
+  .payqr{display:inline-block;background:#fff;padding:12px;border:1px solid var(--line);border-radius:14px;line-height:0;min-width:218px;min-height:218px}
+  .handoff-total{font-family:"Fraunces",serif;font-size:29px;margin:12px 0 3px}
+  .handoff-meta{color:var(--soft);font-size:13px}
+  .handoff-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:17px}
+  .handoff-actions .primary{grid-column:1/-1}
+  .handoff-foot{display:flex;gap:8px;margin-top:8px}
+  .handoff-foot .btn{flex:1}
+  .flash{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:11px;font-size:14px;font-weight:700;opacity:0;transition:opacity .18s;z-index:30;pointer-events:none;box-shadow:0 10px 28px -15px rgba(0,0,0,.7)}
+  .flash.show{opacity:1}
+  .lock{max-width:380px;margin:68px auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:25px;text-align:center}
+  .lock h1{font-family:"Fraunces",serif;font-weight:500;margin:0 0 8px}
+  .lock p{color:var(--soft);font-size:14px;line-height:1.5}
+  .lock input{margin:12px 0}
+  .notice{padding:11px 12px;border-radius:10px;background:#fff3d6;color:#6d5310;font-size:13px;line-height:1.45;margin-bottom:12px}
+  @media(max-width:720px){
+    .tabs{overflow-x:auto}
+    .sell-layout{grid-template-columns:1fr}
+    .scanner-panel{min-height:0;max-height:56vh}
+    .section-head{align-items:start;flex-direction:column}
+    .settings .row,.fields .r2{grid-template-columns:1fr}
+  }
+  @media(max-width:480px){
+    .wrap{padding-left:12px;padding-right:12px}
+    .prod{grid-template-columns:55px 1fr}
+    .prod img{width:55px;height:55px}
+    .prod .prod-tools{grid-column:2;justify-self:start;display:flex}
+    .handoff-actions{grid-template-columns:1fr 1fr}
+    .handoff-actions .primary{grid-column:1/-1}
+    .handoff-actions .share{grid-column:1/-1}
+    .citem{grid-template-columns:1fr}
+    .cline-actions{justify-content:space-between}
+  }
+  @media(max-width:680px){.embed-dialog-body{grid-template-columns:1fr}.embed-preview{height:500px}}
+  @media(prefers-reduced-motion:reduce){.flash{transition:none}}
+</style>
+</head>
+<body>
+<!--
+THESIS: Selling is a protected sequence from item recognition to customer handoff, not a dashboard of competing controls.
+OWN-WORLD: Warm market-paper neutrals, one vendor accent, quiet hairlines, workhorse controls, and a black camera field.
+STORY: Configure the shop, maintain inventory, scan a deliberate sale, review it, then give the customer one unmistakable way to pay.
+FIRST VIEWPORT: Vendor identity and task tabs lead directly to the chosen workspace; Sell opens with camera at left and live sale at right.
+FORM: Established console extension, first and only structure; seed key vendor-console-operate-v1.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+-->
+<div id="app"></div>
+<div class="flash" id="flash" role="status" aria-live="polite"></div>
+
+<script>
+const moneyCents=(n,c)=>new Intl.NumberFormat(undefined,{style:"currency",currency:c||"USD"}).format((Number(n)||0)/100);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const attr=esc;
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"").slice(0,40);
+const TOKEN_KEY="rpos_vendor_token";
+const SALE_KEY_PREFIX="rpos_vendor_sale_v2:";
+const token=()=>localStorage.getItem(TOKEN_KEY)||"";
+
+let DATA=null;
+let TAB="shop";
+let CART=[];
+let HANDOFF=null;
+let stream=null;
+let scanning=false;
+let rafId=null;
+let visibleCode="";
+let missingCodeFrames=0;
+let lastDecodeAt=0;
+let checkoutBusy=false;
+let flashT=null;
+let etsyLoaded=false;
+
+async function api(path,opts={}){
+  const authHeader=token()?{"Authorization":"Bearer "+token()}:{};
+  opts.headers=Object.assign({"Content-Type":"application/json"},authHeader,opts.headers||{});
+  const r=await fetch(path,opts);
+  if(r.status===401){
+    localStorage.removeItem(TOKEN_KEY);
+    location.replace("/login?next=/vendor");
+    throw new Error("unauthorized");
+  }
+  const text=await r.text();
+  let body={};
+  try{body=text?JSON.parse(text):{};}catch(_e){body={error:r.ok?"The server returned an unreadable response.":"This tool is not available yet."};}
+  if(!r.ok) throw new Error(typeof body.error==="string"?body.error:"Request failed.");
+  return body;
+}
+
+function tenant(){return DATA&&DATA.tenant;}
+function setAccent(hex){
+  if(!/^#[0-9a-f]{6}$/i.test(hex||""))return;
+  const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));
+  const luminance=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+  const whiteContrast=1.05/(luminance+.05),blackContrast=(luminance+.05)/.05;
+  document.documentElement.style.setProperty("--accent",hex);
+  document.documentElement.style.setProperty("--accent-ink",whiteContrast>=blackContrast?"#fff":"#111");
+}
+function cur(){return (DATA&&DATA.platform&&DATA.platform.currency)||"USD";}
+function saleKey(){return SALE_KEY_PREFIX+(tenant()?tenant().id:"unknown");}
+function productById(id){return ((tenant()&&tenant().products)||[]).find(p=>p.id===id);}
+function productCents(p){return Math.round((Number(p&&p.price)||0)*100);}
+function cartCount(){return CART.reduce((n,l)=>n+l.qty,0);}
+function cartTotal(){return CART.reduce((n,l)=>n+l.unitCents*l.qty,0);}
+
+function boot(){
+  api("/api/vendor/data").then(d=>{
+    DATA=d;
+    if(tenant()&&tenant().accent)setAccent(tenant().accent);
+    loadSale();
+    render();
+  }).catch(e=>{if(e.message!=="unauthorized") renderLock(e.message||"Could not open this console.");});
+}
+
+function renderLock(msg){
+  stopScan();
+  HANDOFF=null;
+  document.getElementById("app").innerHTML='<main class="lock"><h1>Vendor console</h1><p>'+esc(msg||"This console could not be opened.")+'</p><a class="btn primary wide" href="/login?next=/vendor" style="text-decoration:none">Return to vendor sign in</a></main>';
+}
+
+async function lock(){
+  stopScan();
+  try{await fetch('/api/auth/sign-out',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});}catch(_e){}
+  localStorage.removeItem(TOKEN_KEY);
+  DATA=null;CART=[];HANDOFF=null;
+  location.replace('/login');
+}
+
+function render(){
+  const t=tenant();
+  if(!t){
+    document.getElementById("app").innerHTML='<main class="lock"><h1>No vendor</h1><p>This console is not linked to a vendor.</p></main>';
+    return;
+  }
+  if(TAB==="etsy"&&!t.etsyEnabled)TAB="shop";
+  const etsyTab=t.etsyEnabled?'<button class="tab '+(TAB==="etsy"?"on":"")+'" role="tab" aria-controls="view" tabindex="'+(TAB==="etsy"?"0":"-1")+'" aria-selected="'+(TAB==="etsy")+'" onclick="switchTab(\'etsy\')">Etsy</button>':'';
+  document.getElementById("app").innerHTML='<header class="top"><span class="brand">'+esc(t.name)+'<small>Your console · '+esc(cur())+'</small></span><span class="topactions"><a class="lockbtn setup-link" href="/setup">Account setup</a><button class="lockbtn" onclick="lock()">Lock</button></span></header><nav class="tabs" role="tablist" aria-label="Vendor console" onkeydown="tabKeys(event)"><button class="tab '+(TAB==="shop"?"on":"")+'" role="tab" aria-controls="view" tabindex="'+(TAB==="shop"?"0":"-1")+'" aria-selected="'+(TAB==="shop")+'" onclick="switchTab(\'shop\')">Shop</button><button class="tab '+(TAB==="inventory"?"on":"")+'" role="tab" aria-controls="view" tabindex="'+(TAB==="inventory"?"0":"-1")+'" aria-selected="'+(TAB==="inventory")+'" onclick="switchTab(\'inventory\')">Inventory</button>'+etsyTab+'<button class="tab '+(TAB==="sell"?"on":"")+'" role="tab" aria-controls="view" tabindex="'+(TAB==="sell"?"0":"-1")+'" aria-selected="'+(TAB==="sell")+'" onclick="switchTab(\'sell\')">Sell &amp; scan</button></nav><main class="wrap" id="view" role="tabpanel"></main>';
+  if(TAB==="shop") renderShop();
+  else if(TAB==="inventory") renderInventory();
+  else if(TAB==="etsy") renderEtsy();
+  else renderSell();
+}
+
+function switchTab(tab){
+  if(tab!==TAB&&TAB==="sell") stopScan();
+  TAB=tab;
+  render();
+}
+function tabKeys(event){
+  if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;
+  const tabs=[...event.currentTarget.querySelectorAll('[role="tab"]')],current=tabs.indexOf(document.activeElement);
+  if(current<0)return;event.preventDefault();
+  const next=event.key==="Home"?0:event.key==="End"?tabs.length-1:(current+(event.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length;
+  tabs[next].click();setTimeout(()=>document.querySelectorAll('[role="tab"]')[next].focus(),0);
+}
+
+function renderShop(){
+  const t=tenant();
+  document.getElementById("view").innerHTML='<div class="section-head"><div><h1>Shop</h1><p>Keep the customer-facing name, story, and color current.</p></div></div><section class="panel settings" aria-label="Shop settings"><div class="field"><label for="tagline">Shop tagline</label><input id="tagline" value="'+attr(t.tagline||"")+'" placeholder="What makes this shop special?" oninput="setField(\'tagline\',this.value)"></div><div class="field"><label for="accent">Shop accent</label><input id="accent" value="'+attr(t.accent||"")+'" placeholder="#16735b" oninput="setField(\'accent\',this.value)"><small>Use a six-digit hexadecimal color. Payment routing is managed in Account setup.</small></div><div class="save-row"><span class="save-msg" id="shopMsg" role="status"></span><a class="btn ghost setup-link" href="/setup?focus=integrations">Manage integrations</a><button class="btn ghost" onclick="boot()">Discard</button><button class="btn primary" onclick="save(\'shopMsg\')">Save shop</button></div></section>';
+}
+
+function renderEtsy(){
+  if(!tenant()?.etsyEnabled){switchTab("shop");return;}
+  document.getElementById("view").innerHTML='<div class="section-head"><div><h1>Etsy</h1><p>Connect your shop and bring available listing data into Remote POS.</p></div></div><section class="panel etsy" aria-label="Etsy connection"><div class="etsy-line"><div class="etsy-copy"><b>Etsy inventory</b><span id="etsyStatus">Checking whether Etsy tools are available…</span></div><div class="etsy-actions"><button class="btn ghost" id="etsyConnect" onclick="connectEtsy()">Connect Etsy</button><button class="btn primary" id="etsySync" onclick="syncEtsy()">Sync now</button></div></div></section><div class="save-row"><a class="btn ghost setup-link" href="/setup?focus=integrations">Integration settings</a></div>';
+  etsyLoaded=false;loadEtsyStatus();
+}
+
+function setField(key,value){tenant()[key]=value;}
+
+async function save(messageId){
+  const t=tenant();
+  (t.products||[]).forEach(p=>{if(!p.id||/^item-\d+$/.test(p.id)) p.id=slug(p.name)||p.id;});
+  const payload={products:t.products,tagline:t.tagline,accent:t.accent};
+  try{
+    const j=await api("/api/vendor/save",{method:"POST",body:JSON.stringify(payload)});
+    const m=document.getElementById(messageId);
+    if(j.ok&&m){m.textContent="Saved";setTimeout(()=>{if(m)m.textContent="";},1800);}
+    if(t.accent)setAccent(t.accent);
+    return true;
+  }catch(e){flash(e.message||"Save failed.");return false;}
+}
+
+async function loadEtsyStatus(){
+  if(etsyLoaded)return;
+  etsyLoaded=true;
+  const el=document.getElementById("etsyStatus");
+  try{
+    const j=await api("/api/vendor/etsy/status");
+    if(!el)return;
+    const detail=typeof j.status==="string"?j.status:(j.connected===true?"Connected":(j.connected===false?"Not connected":"Available"));
+    const connection=j.connection||{};
+    const shop=j.shop||j.shopName||j.account||connection.shop_name;
+    el.textContent=shop?detail+" · "+shop:detail;
+    const sync=document.getElementById("etsySync");
+    const connect=document.getElementById("etsyConnect");
+    if(sync)sync.disabled=!j.connected;
+    if(connect)connect.textContent=j.connected?"Reconnect Etsy":"Connect Etsy";
+  }catch(_e){
+    if(el)el.textContent="Etsy tools are not configured for this console yet.";
+    const sync=document.getElementById("etsySync");
+    if(sync)sync.disabled=true;
+  }
+}
+
+async function connectEtsy(){
+  setEtsyBusy(true,"Opening Etsy…");
+  try{
+    const j=await api("/api/vendor/etsy/auth/start",{method:"POST",body:"{}"});
+    const authorizeUrl=j.authorizeUrl||j.url;
+    if(authorizeUrl){location.href=authorizeUrl;return;}
+    flash(j.message||"Etsy connection request started.");
+    etsyLoaded=false;loadEtsyStatus();
+  }catch(e){flash(e.message||"Etsy connection is unavailable.");}
+  finally{setEtsyBusy(false);}
+}
+
+async function syncEtsy(){
+  setEtsyBusy(true,"Syncing inventory…");
+  try{
+    const j=await api("/api/vendor/etsy/sync",{method:"POST",body:"{}"});
+    flash(j.message||"Etsy sync requested.");
+    await boot();
+  }catch(e){flash(e.message||"Etsy sync is unavailable.");}
+  finally{setEtsyBusy(false);}
+}
+
+function setEtsyBusy(busy,status){
+  ["etsyConnect","etsySync"].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=busy;});
+  const el=document.getElementById("etsyStatus");
+  if(busy&&el)el.textContent=status;
+}
+
+function renderInventory(){
+  const t=tenant();
+  const rows=(t.products||[]).map((p,i)=>'<article class="prod"><img src="'+attr(p.image||"")+'" alt="" onerror="this.style.opacity=.3"><div class="fields"><input value="'+attr(p.name)+'" aria-label="Product name" placeholder="Product name" oninput="edit('+i+',\'name\',this.value)"><div class="r2"><input value="'+attr(p.image||"")+'" aria-label="Image URL" placeholder="Image URL" oninput="edit('+i+',\'image\',this.value)"><input value="'+attr(p.price)+'" aria-label="Price" type="number" min="0" step="0.01" placeholder="Price" oninput="edit('+i+',\'price\',parseFloat(this.value)||0)"></div><input value="'+attr(p.unit||"")+'" aria-label="Unit" placeholder="Unit, e.g. 12 oz jar" oninput="edit('+i+',\'unit\',this.value)"><textarea aria-label="Description" placeholder="Description" oninput="edit('+i+',\'description\',this.value)">'+esc(p.description||"")+'</textarea><label class="soldtoggle"><input type="checkbox" '+(p.soldOut?"checked":"")+' onchange="edit('+i+',\'soldOut\',this.checked)"> Sold out</label></div><div class="prod-tools"><button class="embedbtn" aria-label="Generate embed for '+attr(p.name)+'" onclick="prepareEmbed('+i+')">Embed</button><button class="del" aria-label="Delete '+attr(p.name)+'" onclick="removeProduct('+i+')">Delete</button></div></article>').join("");
+  document.getElementById("view").innerHTML='<div class="section-head"><div><h1>Inventory</h1><p>Edit products customers see and vendors scan. Save any product and generate its live website widget from the same row.</p></div><button class="btn ghost" onclick="addProduct()">Add product</button></div><div id="products">'+(rows||'<div class="panel empty">No products yet. Add the first item to begin.</div>')+'</div><div class="inventory-actions"><span class="save-msg" id="inventoryMsg" role="status"></span><button class="btn ghost" onclick="boot()">Discard</button><button class="btn primary" onclick="save(\'inventoryMsg\')">Save inventory</button></div><dialog class="embed-dialog" id="embedDialog" aria-labelledby="embedTitle"><div class="embed-dialog-head"><div><h2 id="embedTitle">Embed product</h2><p id="embedSubtitle">Copy this product card into another website.</p></div><button class="embed-close" onclick="closeEmbed()">Close</button></div><div class="embed-dialog-body"><iframe class="embed-preview" id="embedPreview" title="Product widget preview" sandbox="allow-scripts allow-same-origin allow-forms"></iframe><div class="embed-code"><label for="embedSnippet">Website embed code</label><textarea id="embedSnippet" readonly spellcheck="false"></textarea><p>Paste the complete snippet into an HTML or custom-code block. The card keeps using the current EdgeForge product record, so later edits appear automatically.</p><button class="btn primary" id="copyEmbed" onclick="copyEmbedCode()">Copy embed code</button><a class="btn ghost" id="openProduct" target="_blank" rel="noopener" style="display:flex;text-decoration:none;align-items:center;justify-content:center">Open full product page</a></div></div></dialog>';
+}
+
+async function prepareEmbed(index){
+  const p=tenant().products[index];
+  if(!p)return;
+  if(!p.name.trim()){flash("Add a product name before generating the widget.");return;}
+  if(!p.id||/^item-\d+$/.test(p.id))p.id=slug(p.name);
+  if(!p.id){flash("This product needs a valid name before it can be embedded.");return;}
+  const saved=await save("inventoryMsg");
+  if(!saved)return;
+  const origin="https://edgeforge.works";
+  const snippet='<script async src="'+origin+'/widget.js" data-tenant="'+tenant().id+'" data-product="'+p.id+'"><\/script>';
+  document.getElementById("embedTitle").textContent="Embed "+p.name;
+  document.getElementById("embedSubtitle").textContent="The card follows this product’s live EdgeForge price and availability.";
+  document.getElementById("embedSnippet").value=snippet;
+  document.getElementById("embedPreview").src=origin+"/embed.html?t="+encodeURIComponent(tenant().id)+"&id="+encodeURIComponent(p.id);
+  document.getElementById("openProduct").href=origin+"/product.html?t="+encodeURIComponent(tenant().id)+"&id="+encodeURIComponent(p.id);
+  const dialog=document.getElementById("embedDialog");
+  if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
+}
+
+function closeEmbed(){
+  const dialog=document.getElementById("embedDialog");
+  if(!dialog)return;
+  if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");
+}
+
+async function copyEmbedCode(){
+  const field=document.getElementById("embedSnippet");
+  if(!field)return;
+  try{
+    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(field.value);
+    else{field.focus();field.select();document.execCommand("copy");}
+    const button=document.getElementById("copyEmbed");
+    button.textContent="Copied";
+    setTimeout(()=>{if(button)button.textContent="Copy embed code";},1600);
+  }catch(_error){flash("Copy failed. Select the embed code and copy it manually.");}
+}
+
+function edit(i,key,value){tenant().products[i][key]=value;}
+function addProduct(){tenant().products=tenant().products||[];tenant().products.push({id:"item-"+Date.now(),name:"New item",price:0,unit:"",image:"",description:"",soldOut:false});renderInventory();}
+function removeProduct(i){
+  if(!confirm("Delete this product?"))return;
+  const removed=tenant().products[i];
+  tenant().products.splice(i,1);
+  if(removed)CART=CART.filter(line=>line.id!==removed.id);
+  persistSale();
+  renderInventory();
+}
+
+function loadSale(){
+  try{
+    const parsed=JSON.parse(localStorage.getItem(saleKey())||"[]");
+    CART=Array.isArray(parsed)?parsed.map(l=>({id:String(l.id||""),name:String(l.name||""),unitCents:Math.max(0,Math.round(Number(l.unitCents)||0)),qty:Math.max(1,Math.min(99,Math.floor(Number(l.qty)||1)))})).filter(l=>l.id&&productById(l.id)):[];
+  }catch(_e){CART=[];}
+  persistSale();
+}
+
+function persistSale(){
+  try{localStorage.setItem(saleKey(),JSON.stringify(CART));}catch(_e){}
+}
+
+function renderSell(){
+  const view=document.getElementById("view");
+  reconcileSale();
+  view.innerHTML='<div class="section-head"><div><h1>Build the sale</h1><p>Scan each item once, adjust quantities, then hand checkout to the customer’s phone.</p></div></div><div id="sellBody"></div>';
+  renderSellBody();
+}
+
+function reconcileSale(){
+  CART=CART.flatMap(line=>{
+    const product=productById(line.id);
+    if(!product||product.soldOut)return[];
+    return[{id:product.id,name:product.name,unitCents:productCents(product),qty:Math.max(1,Math.min(99,line.qty))}];
+  });
+  persistSale();
+}
+
+function renderSellBody(){
+  const body=document.getElementById("sellBody");
+  if(!body)return;
+  if(HANDOFF){renderHandoff();return;}
+  body.innerHTML='<div class="sell-layout"><section aria-label="Product scanner"><div class="scanner-panel '+(scanning?"live":"")+'" id="scannerPanel"><video id="video" playsinline muted aria-label="Rear camera preview"></video><div class="scanner-idle"><div><div class="camera-mark" aria-hidden="true"></div><h2>Camera is off</h2><p>Start it when you are ready. Nothing is recorded or uploaded.</p><button class="btn primary" onclick="startScan()">Start camera</button></div></div><div class="reticle" aria-hidden="true"></div><div class="scanhint" id="scanhint" aria-live="polite">'+(scanning?"Hold one product code inside the frame.":"Use the manual picker below if camera access is unavailable.")+'</div></div><div class="scan-controls"><button class="btn ghost" id="scanBtn" onclick="toggleScan()">'+(scanning?"Stop camera":"Start camera")+'</button></div></section><section class="sale-column"><div class="cart-shell" id="cartArea"></div><details class="manual" id="manual"><summary>Add without scanning</summary><input id="productSearch" type="search" placeholder="Search products" aria-label="Search products" oninput="renderPicker(this.value)"><div class="picker" id="picker"></div></details></section></div>';
+  renderCart();
+  renderPicker("");
+  if(scanning) attachStreamToVideo();
+}
+
+function renderCart(){
+  const area=document.getElementById("cartArea");
+  if(!area)return;
+  if(!CART.length){
+    area.innerHTML='<div class="cart-head"><h2>Current sale</h2></div><div class="empty">No items yet.<br>Scan a code or open the manual picker.</div>';
+    return;
+  }
+  const lines=CART.map((l,i)=>'<div class="citem"><div><div class="cname">'+esc(l.name)+'</div><span class="cprice">'+moneyCents(l.unitCents*l.qty,cur())+'</span></div><div class="cline-actions"><div class="stepper" aria-label="Quantity for '+attr(l.name)+'"><button aria-label="Remove one '+attr(l.name)+'" onclick="stepLine('+i+',-1)">−</button><output aria-label="Quantity '+l.qty+'">'+l.qty+'</output><button aria-label="Add one '+attr(l.name)+'" '+(l.qty>=99?"disabled":"")+' onclick="stepLine('+i+',1)">+</button></div><button class="remove" aria-label="Remove '+attr(l.name)+'" onclick="removeLine('+i+')">Remove</button></div></div>').join("");
+  area.innerHTML='<div class="cart-head"><h2>Current sale</h2><button onclick="clearSale()">Clear</button></div><div class="cartlist">'+lines+'</div><div class="total"><span>'+cartCount()+' '+(cartCount()===1?"item":"items")+'</span><strong>'+moneyCents(cartTotal(),cur())+'</strong></div><button class="btn primary wide checkout-btn" id="checkoutBtn" onclick="submitPayment()">Hand off to customer</button>';
+}
+
+function renderPicker(query){
+  const picker=document.getElementById("picker");
+  if(!picker)return;
+  const q=String(query||"").trim().toLowerCase();
+  const products=(tenant().products||[]).filter(p=>!q||String(p.name).toLowerCase().includes(q));
+  picker.innerHTML=products.map(p=>'<button class="pick '+(p.soldOut?"sold":"")+'" '+(p.soldOut?"disabled":"")+' onclick="addItem(\''+jsString(p.id)+'\',\'manual\')"><span><b>'+esc(p.name)+'</b><small>'+moneyCents(productCents(p),cur())+(p.soldOut?" · Sold out":"")+'</small></span><span>'+(p.soldOut?"Unavailable":"Add")+'</span></button>').join("")||'<div class="empty">No matching products.</div>';
+}
+
+function jsString(value){return String(value).replace(/\\/g,"\\\\").replace(/'/g,"\\'");}
+
+function addItem(productId,source){
+  const p=productById(productId);
+  if(!p){announce("That product is not in this shop.");return;}
+  if(p.soldOut){announce(p.name+" is sold out.");return;}
+  const line=CART.find(l=>l.id===p.id);
+  if(line){
+    if(line.qty>=99){announce(p.name+" is already at the maximum quantity.");return;}
+    line.qty+=1;
+    line.name=p.name;
+    line.unitCents=productCents(p);
+  }else{
+    CART.push({id:p.id,name:p.name,unitCents:productCents(p),qty:1});
+  }
+  persistSale();
+  renderCart();
+  announce("Added "+p.name+(source==="scan"?". Move the code away before scanning it again.":"."));
+  if(navigator.vibrate&&source==="scan")navigator.vibrate(45);
+}
+
+function stepLine(index,delta){
+  const line=CART[index];
+  if(!line)return;
+  const next=Math.max(0,Math.min(99,line.qty+delta));
+  if(next===0)CART.splice(index,1);else line.qty=next;
+  persistSale();renderCart();
+}
+
+function removeLine(index){CART.splice(index,1);persistSale();renderCart();}
+function clearSale(){if(CART.length&&!confirm("Clear this sale?"))return;CART=[];HANDOFF=null;persistSale();renderSellBody();announce("Sale cleared.");}
+
+function parseProductCode(data){
+  const raw=String(data||"").trim();
+  let id=null;
+  let vendor=null;
+  try{
+    const url=new URL(raw);
+    if(!/^https?:$/.test(url.protocol))return{id:null,vendor:null};
+    id=url.searchParams.get("id");
+    vendor=url.searchParams.get("t");
+    const base=String((DATA.platform&&DATA.platform.baseDomain)||"").toLowerCase();
+    const host=url.hostname.toLowerCase();
+    if(!vendor&&base&&host.endsWith("."+base))vendor=host.slice(0,-1-base.length).split(".").pop();
+  }catch(_e){
+    const query=raw.includes("?")?raw.slice(raw.indexOf("?")+1):raw;
+    const values=new URLSearchParams(query);
+    id=values.get("id");
+    vendor=values.get("t");
+  }
+  return{id,vendor};
+}
+
+async function startScan(){
+  if(scanning)return;
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    cameraError("Camera scanning needs HTTPS and a supported browser. Use the manual picker.");
+    return;
+  }
+  if(!window.jsQR){
+    cameraError("The scanner library did not load. Use the manual picker.");
+    return;
+  }
+  const hint=document.getElementById("scanhint");
+  if(hint)hint.textContent="Requesting camera access…";
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:960},height:{ideal:1280}},audio:false});
+  }catch(e){
+    const denied=e&&e.name==="NotAllowedError";
+    cameraError(denied?"Camera access was denied. Enable it in browser settings or use the manual picker.":"The camera could not start. Close other camera apps or use the manual picker.");
+    return;
+  }
+  scanning=true;
+  visibleCode="";
+  missingCodeFrames=0;
+  lastDecodeAt=0;
+  renderSellBody();
+  scanLoop();
+}
+
+function attachStreamToVideo(){
+  const video=document.getElementById("video");
+  if(!video||!stream)return;
+  video.srcObject=stream;
+  video.play().catch(()=>cameraError("Tap Start camera again or use the manual picker."));
+}
+
+function cameraError(message){
+  stopScan();
+  const hint=document.getElementById("scanhint");
+  if(hint)hint.textContent=message;
+  announce(message);
+}
+
+function scanLoop(){
+  if(!scanning)return;
+  const canvas=document.createElement("canvas");
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  function frame(now){
+    if(!scanning)return;
+    const video=document.getElementById("video");
+    if(video&&ctx&&video.readyState===video.HAVE_ENOUGH_DATA&&now-lastDecodeAt>=100){
+      lastDecodeAt=now;
+      const scale=Math.min(1,720/video.videoWidth);
+      canvas.width=Math.max(1,Math.round(video.videoWidth*scale));
+      canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
+      ctx.drawImage(video,0,0,canvas.width,canvas.height);
+      const image=ctx.getImageData(0,0,canvas.width,canvas.height);
+      const code=window.jsQR(image.data,image.width,image.height,{inversionAttempts:"dontInvert"});
+      if(code&&code.data){
+        missingCodeFrames=0;
+        if(code.data!==visibleCode){
+          visibleCode=code.data;
+          const parsed=parseProductCode(code.data);
+          if(parsed.vendor&&parsed.vendor!==tenant().id)announce("That code belongs to a different vendor.");
+          else if(parsed.id)addItem(parsed.id,"scan");
+          else announce("That is not a product QR code.");
+        }
+      }else{
+        missingCodeFrames+=1;
+        if(missingCodeFrames>=5){visibleCode="";missingCodeFrames=0;}
+      }
+    }
+    rafId=requestAnimationFrame(frame);
+  }
+  rafId=requestAnimationFrame(frame);
+}
+
+function stopScan(){
+  scanning=false;
+  visibleCode="";
+  missingCodeFrames=0;
+  if(rafId){cancelAnimationFrame(rafId);rafId=null;}
+  if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
+  const panel=document.getElementById("scannerPanel");
+  if(panel)panel.classList.remove("live");
+  const btn=document.getElementById("scanBtn");
+  if(btn)btn.textContent="Start camera";
+}
+
+function toggleScan(){scanning?stopAndRefresh():startScan();}
+function stopAndRefresh(){stopScan();renderSellBody();}
+
+async function submitPayment(){
+  if(checkoutBusy||!CART.length)return;
+  checkoutBusy=true;
+  const button=document.getElementById("checkoutBtn");
+  if(button){button.disabled=true;button.textContent="Creating secure checkout…";}
+  const items=CART.map(l=>({productId:l.id,quantity:l.qty}));
+  try{
+    const j=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tenant:tenant().id,items})}).then(async r=>{
+      const body=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(body.error||"Could not start checkout.");
+      return body;
+    });
+    if(!j.url)throw new Error(j.error||"Could not start checkout.");
+    stopScan();
+    HANDOFF={url:j.url,totalCents:Number.isFinite(j.amountTotal)?j.amountTotal:cartTotal(),itemCount:cartCount(),items:items,id:j.id||null,expiresAt:j.expiresAt||null};
+    renderSellBody();
+    announce("Checkout is ready for the customer.");
+  }catch(e){
+    announce(e.message||"Network error. Check the connection and try again.");
+    if(button){button.disabled=false;button.textContent="Hand off to customer";}
+  }finally{checkoutBusy=false;}
+}
+
+function renderHandoff(){
+  const body=document.getElementById("sellBody");
+  if(!body||!HANDOFF)return;
+  body.innerHTML='<section class="handoff" id="handoff" tabindex="-1" aria-live="polite"><h2>Ready for the customer</h2><p>Ask the customer to scan this code with their phone. They will finish securely with Apple Pay, Google Pay, or card.</p><div class="payqr" id="payqr"></div><div class="handoff-total">'+moneyCents(HANDOFF.totalCents,cur())+'</div><div class="handoff-meta">'+HANDOFF.itemCount+' '+(HANDOFF.itemCount===1?"item":"items")+' · '+esc(tenant().name)+'</div><div class="handoff-actions"><a class="btn primary" href="'+attr(HANDOFF.url)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open checkout</a><button class="btn ghost" onclick="copyCheckout()">Copy link</button><button class="btn ghost share" onclick="shareCheckout()">Share</button><button class="btn ghost" onclick="showSaleAgain()">Back to sale</button></div><div class="handoff-foot"><button class="btn danger" onclick="newSale()">Start a new sale</button></div><div class="notice" style="margin-top:14px;margin-bottom:0">The current sale stays saved until you explicitly start a new one. Confirm payment in Stripe before moving on.</div></section>';
+  if(window.QRCode){
+    new window.QRCode(document.getElementById("payqr"),{text:HANDOFF.url,width:192,height:192,colorDark:"#141414",colorLight:"#fff",correctLevel:window.QRCode.CorrectLevel.M});
+  }else{
+    document.getElementById("payqr").innerHTML='<p style="padding:55px 16px;color:#6b6660">QR unavailable.<br>Use Open, Copy, or Share.</p>';
+  }
+  setTimeout(()=>{const h=document.getElementById("handoff");if(h)h.focus();},0);
+}
+
+async function copyCheckout(){
+  if(!HANDOFF)return;
+  try{
+    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(HANDOFF.url);
+    else fallbackCopy(HANDOFF.url);
+    announce("Checkout link copied.");
+  }catch(_e){fallbackCopy(HANDOFF.url);announce("Checkout link copied.");}
+}
+
+function fallbackCopy(value){
+  const input=document.createElement("textarea");
+  input.value=value;input.style.position="fixed";input.style.opacity="0";
+  document.body.appendChild(input);input.select();document.execCommand("copy");input.remove();
+}
+
+async function shareCheckout(){
+  if(!HANDOFF)return;
+  if(navigator.share){
+    try{await navigator.share({title:tenant().name+" checkout",text:"Complete your purchase",url:HANDOFF.url});return;}
+    catch(e){if(e&&e.name==="AbortError")return;}
+  }
+  copyCheckout();
+}
+
+function showSaleAgain(){HANDOFF=null;renderSellBody();announce("Sale reopened. The checkout link may still be active.");}
+function newSale(){if(!confirm("Start a new sale? Confirm the customer has paid before clearing this one."))return;CART=[];HANDOFF=null;persistSale();renderSellBody();announce("New sale ready.");}
+
+function announce(message){
+  const flashEl=document.getElementById("flash");
+  if(!flashEl)return;
+  flashEl.textContent=message;
+  flashEl.classList.add("show");
+  clearTimeout(flashT);
+  flashT=setTimeout(()=>flashEl.classList.remove("show"),1800);
+  const hint=document.getElementById("scanhint");
+  if(hint&&scanning)hint.textContent=message;
+}
+
+window.addEventListener("pagehide",stopScan);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopScan();});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+boot();
+</script>
+</body>
+</html>

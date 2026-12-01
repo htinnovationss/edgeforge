@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Price Tag — EdgeForge</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, Helvetica, sans-serif;
+      overflow: hidden;
+      background: #000;
+      position: relative;
+      width: 393px !important;
+      margin: 0 auto !important;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(246,245,242,0.75) 0%, rgba(232,227,216,0.75) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    video {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+    }
+
+    .tag-wrapper {
+      z-index: 10;
+    }
+
+    .tag-wrapper {
+      position: relative;
+      width: 340px;
+      height: 510px;
+      transform: rotate(-15deg);
+      border-radius: 18px;
+      filter: drop-shadow(0 2px 4px rgba(20,10,2,0.35))
+              drop-shadow(0 8px 16px rgba(20,10,2,0.30))
+              drop-shadow(0 20px 40px rgba(20,10,2,0.28))
+              drop-shadow(0 40px 80px rgba(20,10,2,0.22))
+              drop-shadow(0 64px 120px rgba(20,10,2,0.15));
+      box-shadow: 0 0 0 2.5px rgba(0,0,0,0.45);
+    }
+
+    .tag {
+      position: relative;
+      width: 340px;
+      height: 510px;
+      background: #DC0A0A;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      -webkit-mask-image: radial-gradient(circle 11px at 50% 33px, transparent 98%, black 100%);
+      mask-image: radial-gradient(circle 11px at 50% 33px, transparent 98%, black 100%);
+    }
+
+    .tag::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.00) 40%, rgba(0,0,0,0.08) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hole-ring {
+      position: absolute;
+      z-index: 3;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 1.5px solid rgba(0,0,0,0.35);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.25);
+      pointer-events: none;
+    }
+
+    .price {
+      position: relative;
+      z-index: 2;
+      color: #ffffff;
+      font-size: 80px;
+      font-weight: bold;
+      letter-spacing: -1px;
+      margin-top: 58px;
+      line-height: 1;
+      user-select: none;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+
+    .cta-text {
+      position: relative;
+      z-index: 2;
+      color: #ffffff;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-top: 16px;
+      text-align: center;
+      line-height: 1.1;
+      text-shadow: 0 3px 6px rgba(0,0,0,0.3);
+    }
+
+    .cta-subtext {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      opacity: 0.98;
+      margin-top: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .image-container {
+      position: relative;
+      z-index: 2;
+      width: 302px;
+      height: 248px;
+      background: #ffffff;
+      border-radius: 10px;
+      margin-top: auto;
+      margin-bottom: 22px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.08), 0 1px 0 rgba(255,255,255,0.12);
+    }
+
+    .image-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      padding: 12px;
+    }
+
+    .image-placeholder {
+      color: #c0b8ae;
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.6;
+      user-select: none;
+      letter-spacing: 0.02em;
+    }
+
+    .image-placeholder strong {
+      display: block;
+      font-size: 13px;
+      color: #999;
+      margin-bottom: 4px;
+    }
+
+    .scan-hint {
+      position: absolute;
+      bottom: -38px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,250,240,0.70);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.40);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .tag-wrapper {
+      width: 240px;
+      height: 360px;
+      transform: rotate(-15deg);
+    }
+
+    .tag {
+      width: 240px;
+      height: 360px;
+    }
+
+    .price {
+      font-size: 56px;
+      margin-top: 40px;
+    }
+
+    .cta-text {
+      font-size: 16px;
+      margin-top: 12px;
+    }
+
+    .cta-subtext {
+      font-size: 12px;
+    }
+
+    .image-container {
+      width: 210px;
+      height: 172px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <video autoplay muted loop playsinline>
+    <source src="https://edgeforge.works/demo/demo.mp4" type="video/mp4">
+  </video>
+
+  <div class="tag-wrapper">
+    <div class="tag">
+      <div class="hole-ring"></div>
+      <div class="price">$49.99</div>
+      <div class="cta-text">
+        See It Work
+        <div class="cta-subtext">Scan to try the real checkout</div>
+      </div>
+      <div class="image-container">
+        <img src="https://edgeforge.works/demo/qr-code.svg" alt="Scan to buy" style="width: 100%; height: 100%; object-fit: contain;">
+      </div>
+      <span class="scan-hint">Scan to buy</span>
+    </div>
+  </div>
+
+</body>
+</html>

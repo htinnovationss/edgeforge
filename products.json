@@ -1,0 +1,72 @@
+{
+  "platform": {
+    "name": "Remote POS",
+    "applicationFeePercent": 2.1,
+    "currency": "USD",
+    "baseDomain": ""
+  },
+  "tenants": [
+    {
+      "id": "demo",
+      "name": "Demo Store",
+      "tagline": "Try it now — no Stripe account needed",
+      "accent": "#16735b",
+      "stripeAccountId": "acct_demo_test_mode",
+      "products": []
+    },
+    {
+      "id": "bluegecko",
+      "name": "Blue Gecko Goods",
+      "tagline": "Handmade at the market",
+      "accent": "#2e7d5b",
+      "stripeAccountId": "acct_REPLACE_WITH_CONNECTED_ACCOUNT",
+      "products": [
+        {
+          "id": "honey-raw-12oz",
+          "name": "Raw Wildflower Honey",
+          "price": 12.00,
+          "unit": "12 oz jar",
+          "image": "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=800&q=80",
+          "description": "Unfiltered raw honey from our own hives. Rich, floral, never heated.",
+          "soldOut": false
+        },
+        {
+          "id": "candle-soy-lavender",
+          "name": "Lavender Soy Candle",
+          "price": 18.00,
+          "unit": "8 oz tin",
+          "image": "https://images.unsplash.com/photo-1602874801007-bd458bb1b8b6?w=800&q=80",
+          "description": "Hand-poured soy candle with real lavender oil. ~40 hour burn.",
+          "soldOut": false
+        }
+      ]
+    },
+    {
+      "id": "sunrise-bakes",
+      "name": "Sunrise Bakes",
+      "tagline": "Fresh this morning",
+      "accent": "#b5541e",
+      "stripeAccountId": "acct_REPLACE_WITH_CONNECTED_ACCOUNT",
+      "products": [
+        {
+          "id": "sourdough-loaf",
+          "name": "Country Sourdough",
+          "price": 8.00,
+          "unit": "700g loaf",
+          "image": "https://images.unsplash.com/photo-1585478259715-876acc5be8eb?w=800&q=80",
+          "description": "48-hour cold-fermented sourdough. Crackly crust, open crumb.",
+          "soldOut": false
+        },
+        {
+          "id": "cinnamon-roll",
+          "name": "Brown Butter Cinnamon Roll",
+          "price": 5.50,
+          "unit": "each",
+          "image": "https://images.unsplash.com/photo-1509365465985-25d11c17e812?w=800&q=80",
+          "description": "Gooey center, brown-butter glaze. Baked at 5am.",
+          "soldOut": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laser Engraved Walnut Plaque</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafaf8;
+    --paper: #ffffff;
+    --ink: #1a1a1a;
+    --soft: #6b6660;
+    --line: #e5e1d8;
+    --accent: #1a1a1a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    padding: 16px;
+  }
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    background: var(--paper);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .hero {
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 32px;
+  }
+  .hero img {
+    width: 100%;
+    height: auto;
+    display: block;
+    max-width: 100%;
+  }
+  h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 500;
+    font-size: 28px;
+    line-height: 1.2;
+    margin: 0 0 12px;
+    color: var(--ink);
+  }
+  .price {
+    font-family: "Fraunces", serif;
+    font-weight: 500;
+    font-size: 32px;
+    margin: 16px 0 24px;
+    color: var(--ink);
+  }
+  .desc {
+    margin: 0 0 28px;
+    line-height: 1.6;
+    color: var(--soft);
+    font-size: 15px;
+  }
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--soft);
+    margin-bottom: 12px;
+  }
+  .qty-control {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 32px 0;
+    background: #fafaf8;
+    padding: 12px 16px;
+    border-radius: 8px;
+    width: fit-content;
+  }
+  .qty-control button {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    transition: all .15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qty-control button:hover {
+    background: #f0ede6;
+    border-color: var(--ink);
+  }
+  .qty-control button:active { transform: scale(.92); }
+  .qty-display {
+    min-width: 50px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .buttons {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 12px;
+  }
+  button.action {
+    padding: 15px 20px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .12s ease, opacity .2s;
+  }
+  button.action:active { transform: translateY(1px) scale(.98); }
+  .add-cart {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+  }
+  .add-cart:hover {
+    background: #f9f7f4;
+    border-color: var(--ink);
+  }
+  .buy {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 8px 16px rgba(0,0,0,.12);
+  }
+  .buy:hover {
+    opacity: .95;
+  }
+  .success {
+    background: #ecf5f0;
+    border: 1px solid #c8e6d8;
+    color: #0d6e44;
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .divider {
+    height: 1px;
+    background: var(--line);
+    margin: 24px 0;
+  }
+  .payment-methods {
+    display: grid;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .payment-btn {
+    width: 100%;
+    padding: 14px 16px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .apple-pay {
+    background: #000;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .apple-pay:hover { opacity: .85; }
+  .google-pay {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .google-pay:hover { background: #f8f9fa; }
+  .payment-btn svg {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="hero">
+    <img src="demo-product.png" alt="Laser Engraved Walnut Plaque">
+  </div>
+
+  <h1>Laser Engraved Walnut Plaque</h1>
+  <div class="price">$49.99</div>
+
+  <p class="desc">Beautiful hand-crafted walnut plaque with professional laser engraving. Perfect for commemorating special moments and milestones. Each piece is individually engraved with premium craftsmanship.</p>
+
+  <div class="divider"></div>
+
+  <div class="section-label">Quantity</div>
+  <div class="qty-control">
+    <button onclick="decreaseQty()">−</button>
+    <div class="qty-display" id="qty">1</div>
+    <button onclick="increaseQty()">+</button>
+  </div>
+
+  <div id="paid" class="success" style="display:none;">
+    ✓ Payment received — thank you for your order!
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-label">Payment method</div>
+  <div class="payment-methods">
+    <button class="payment-btn apple-pay" onclick="applePay()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 13.5c-.73 0-1.38.35-1.8.88.34-.1.7-.16 1.07-.16.88 0 1.71.2 2.45.57-.08-.32-.22-.62-.4-.88-.45-.74-1.25-1.23-2.17-1.23zm-6.3 1.2c-.67.55-1.1 1.4-1.1 2.35 0 1.73 1.4 3.13 3.13 3.13 1.16 0 2.17-.62 2.72-1.55.22-.4.37-.85.44-1.33.05-.4.08-.8.08-1.21 0-1.48-.6-2.81-1.57-3.77-.6.4-1.37.63-2.2.63-.87 0-1.65-.25-2.35-.7z"/></svg>
+      Apple Pay
+    </button>
+    <button class="payment-btn google-pay" onclick="googlePay()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg>
+      Google Pay
+    </button>
+  </div>
+</div>
+
+<script>
+  let quantity = 1;
+  const maxQty = 10;
+
+  function increaseQty() {
+    if (quantity < maxQty) {
+      quantity++;
+      document.getElementById('qty').textContent = quantity;
+    }
+  }
+
+  function decreaseQty() {
+    if (quantity > 1) {
+      quantity--;
+      document.getElementById('qty').textContent = quantity;
+    }
+  }
+
+  // Check if this is a paid page
+  const params = new URLSearchParams(window.location.search);
+  const PAID = params.get('paid') === '1';
+
+  if (PAID) {
+    document.getElementById('paid').style.display = 'block';
+  }
+
+  function applePay() {
+    window.location.href = `payment-demo.html?qty=${quantity}&method=apple`;
+  }
+
+  function googlePay() {
+    window.location.href = `payment-demo.html?qty=${quantity}&method=google`;
+  }
+</script>
+
+</body>
+</html>

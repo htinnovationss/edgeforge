@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#0b241d">
+<title>EdgeForge Works — Turn every product into a checkout</title>
+<meta name="description" content="QR point of sale for market vendors. Shoppers scan, pay on their own phone, and the sale lands with you — while you keep working the crowd.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#141414; --paper:#ffffff; --ground:#f6f5f2; --soft:#6b6660;
+  --hair:#d8d3c8; --accent:#16735b; --accent-dk:#115c49;
+  --focus:#005fcc; --success:#1c6b3f;
+  --brand-orange:#f05a3c; --fig:#7c5f8e; --terracotta:#c96f4a; --honey:#d99a2b; --mint:#5ecfa1;
+  --r-ctl:10px; --r-panel:14px; --r-feat:16px; --r-prod:26px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --disp:"Fraunces",Georgia,serif; --body:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+  --pay-bg1:#0b241d; --pay-bg2:#123a2e; --pay-bg3:#16463a;
+  --pay-text:#f2efe8; --pay-soft:#c8d8d2;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);font-size:15px;line-height:1.55;color:var(--ink);
+  background:var(--ground);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:#fff}
+a{color:inherit}
+[id]{scroll-margin-top:70px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+img,svg{display:block}
+button{font-family:inherit}
+
+.grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;border-radius:var(--r-ctl);z-index:200}
+.skip:focus{left:8px}
+
+.wrap{max-width:1160px;margin:0 auto;padding-inline:40px}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease var(--d,0s),transform .85s var(--ease) var(--d,0s)}
+.reveal.in{opacity:1;transform:translateY(0)}
+.reveal-r{opacity:0;transform:translateX(34px);transition:opacity .7s ease var(--d,0s),transform .85s var(--ease) var(--d,0s)}
+.reveal-r.in{opacity:1;transform:none}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:var(--r-ctl);padding:13px 20px;
+  font:600 15px/1 var(--body);border:1px solid transparent;cursor:pointer;text-decoration:none;
+  transition:transform .25s var(--ease),background .25s,box-shadow .25s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-dk);transform:translateY(-2px);box-shadow:0 12px 22px -12px rgba(22,115,91,.55)}
+.btn-payoff{background:var(--pay-text);color:var(--pay-bg1);border-color:rgba(255,255,255,.25)}
+.btn-payoff:hover{background:#fff;transform:translateY(-2px);box-shadow:0 14px 26px -16px rgba(0,0,0,.7)}
+.btn-lg{padding:17px 24px;font-size:16px;border-radius:12px;width:100%}
+.btn .arr{transition:transform .25s var(--ease)}
+.btn:hover .arr{transform:translateX(3px)}
+
+/* ============ NAV ============ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--ground);border-bottom:1px solid var(--hair)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-mark{width:32px;height:32px;flex-shrink:0}
+.brand-name{font-family:var(--body);font-weight:700;font-size:1.1rem;letter-spacing:-0.03em;color:var(--ink)}
+.brand-name span{color:var(--soft);font-weight:400}
+.nav-cta{display:flex;align-items:center}
+.nav-cta .btn{padding:9px 15px;font-size:13.5px}
+.nav-links{display:flex;align-items:center;gap:30px}
+.nav-links a{font-size:13.5px;font-weight:500;color:var(--soft);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--ink)}
+@media (max-width:860px){.nav-links{display:none}}
+
+/* ============ PAYOFF ============ */
+.payoff{position:fixed;top:0;left:0;right:0;height:100svh;z-index:1;overflow:hidden;
+  display:flex;align-items:center;color:var(--pay-text);
+  background:linear-gradient(160deg,var(--pay-bg1) 0%,var(--pay-bg2) 55%,var(--pay-bg3) 100%)}
+.payoff-glow{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(42% 48% at 12% 16%, rgba(240,90,60,.14), transparent 70%),
+  radial-gradient(52% 60% at 74% 48%, rgba(94,207,161,.15), transparent 70%)}
+.payoff-mark{position:absolute;right:-4%;bottom:-16%;width:520px;height:520px;color:rgba(94,207,161,.08);pointer-events:none}
+.payoff-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:72px;align-items:center;position:relative;z-index:1;width:100%}
+.payoff-eyebrow{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);display:flex;align-items:center;gap:10px}
+.payoff-eyebrow::before{content:"";width:22px;height:2px;background:var(--brand-orange)}
+.payoff-h{font-family:var(--disp);font-weight:500;font-size:4rem;line-height:1.03;letter-spacing:-.025em;margin:20px 0 18px;color:#fff}
+.payoff-lede{color:var(--pay-soft);max-width:50ch;font-size:1.05rem}
+.payoff-lede b{color:#fff;font-weight:600}
+.payoff-cta{display:flex;margin-top:32px}
+.payoff-cta .btn{width:auto}
+.payoff-stage{display:flex;justify-content:center;position:relative}
+.payoff-phone-wrap{will-change:transform,opacity}
+.payoff-phone{width:300px}
+.payoff-phone .p-body{height:470px}
+.pp-body{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 22px}
+.pp-check{width:84px;height:84px;margin-bottom:18px}
+.pp-check svg{width:100%;height:100%}
+.pp-check circle{fill:none;stroke:var(--success);stroke-width:2.5;stroke-dasharray:158;stroke-dashoffset:0}
+.pp-check path{fill:none;stroke:var(--success);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:36;stroke-dashoffset:0}
+.pp-title{font-size:13px;color:var(--soft);font-weight:500;letter-spacing:.02em}
+.pp-amt{font-family:var(--disp);font-size:44px;letter-spacing:-.02em;line-height:1.05;margin:8px 0 6px;color:var(--ink)}
+.pp-sub{font-size:14.5px;color:var(--ink);font-weight:500}
+.pp-sub2{font-size:12.5px;color:var(--soft);margin-top:3px}
+.pp-chip{margin-top:22px;display:inline-flex;align-items:center;gap:7px;background:rgba(28,107,63,.12);color:var(--success);
+  font-weight:600;font-size:13px;padding:9px 16px;border-radius:999px}
+.pp-chip svg{width:14px;height:14px}
+#payoffScreen.play .pp-check circle{stroke-dashoffset:158;animation:pp-draw .55s var(--ease) .3s forwards}
+#payoffScreen.play .pp-check path{stroke-dashoffset:36;animation:pp-draw .4s var(--ease) .8s forwards}
+#payoffScreen.play .pp-amt{animation:pp-pop .55s var(--ease) .9s both}
+#payoffScreen.play .pp-chip{animation:pp-chip .5s var(--ease) 1.15s both}
+@keyframes pp-draw{to{stroke-dashoffset:0}}
+@keyframes pp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes pp-chip{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+
+/* ============ LIFT RUNWAY + HERO ============ */
+.lift-runway{position:relative;height:260svh;z-index:2;pointer-events:none}
+.payoff-anchor{position:absolute;left:0;bottom:0;width:1px;height:1px;pointer-events:none}
+.hero{position:relative;z-index:2;min-height:100svh;display:flex;align-items:center;
+  padding:110px 0 70px;pointer-events:auto;background:var(--ground)}
+.hero-image{position:absolute;inset:0;overflow:hidden;z-index:0;
+  background-image:url("https://images.pexels.com/videos/5701056/pictures/preview-0.jpg");
+  background-size:cover;background-position:50% 62%;filter:saturate(.9) contrast(1.06)}
+.hero-image::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg, rgba(246,245,242,.70) 0%, rgba(246,245,242,.42) 44%, rgba(246,245,242,.24) 100%),
+  linear-gradient(180deg, rgba(246,245,242,.46) 0%, rgba(246,245,242,.22) 34%, rgba(246,245,242,.34) 72%, var(--ground) 100%)}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;position:relative;z-index:1}
+
+.cta-card{position:relative;background:var(--paper);border:1px solid rgba(20,20,20,0.15);border-radius:20px;
+  padding:34px;display:flex;flex-direction:column;align-items:flex-start;gap:15px;
+  max-width:430px;width:100%;box-shadow:0 30px 60px -25px rgba(20,20,20,.25), 0 0 0 1px rgba(255,255,255,0.8) inset}
+.h1{font-family:var(--disp);font-weight:500;font-size:3rem;line-height:1.05;letter-spacing:-.025em}
+.h1 em{font-style:normal;color:var(--accent)}
+.card-sub{color:var(--soft);font-size:1rem;margin-bottom:4px}
+.card-sub b{color:var(--ink);font-weight:600}
+.card-note{font-size:12px;color:#56534e;width:100%;text-align:center;display:block;line-height:1.45}
+.card-note strong{color:var(--ink);font-weight:700}
+
+.hero-stage{position:relative;display:flex;justify-content:center;min-height:560px;align-items:center}
+.stage-rings{position:absolute;inset:0;margin:auto;width:460px;height:460px;pointer-events:none}
+.stage-rings::before{content:"";position:absolute;inset:3%;border-radius:50%;
+  background:conic-gradient(from 0deg,
+    rgba(240,90,60,.12), rgba(217,154,43,.10) 26%, rgba(22,115,91,.12) 50%,
+    rgba(124,95,142,.10) 74%, rgba(240,90,60,.12));
+  filter:blur(22px);animation:slowspin 44s linear infinite}
+.stage-rings::after{content:"";position:absolute;inset:20%;border-radius:50%;
+  background:radial-gradient(circle, rgba(240,90,60,.13) 0%, rgba(22,115,91,.09) 52%, transparent 76%);
+  animation:breathe 6.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.07);opacity:1}}
+.stage-rings .ring{position:absolute;border-radius:50%}
+.r1{inset:0;border:1px solid rgba(22,115,91,.45);animation:slowspin 55s linear infinite}
+.r2{inset:52px;border:1px dashed rgba(240,90,60,.5);animation:slowspin 80s linear infinite reverse}
+.r3{inset:110px;border:1px solid rgba(255,255,255,.7)}
+.orb{position:absolute;width:7px;height:7px;margin-left:-3.5px;border-radius:50%}
+.orb-a{top:-4px;left:50%;background:var(--brand-orange);box-shadow:0 0 10px 2px rgba(240,90,60,.45)}
+.orb-b{top:-4px;left:50%;background:var(--accent);box-shadow:0 0 10px 2px rgba(22,115,91,.4)}
+.orb-c{bottom:-4px;left:50%;background:var(--fig);box-shadow:0 0 10px 2px rgba(124,95,142,.35)}
+@keyframes slowspin{to{transform:rotate(360deg)}}
+.stage-col{position:relative;display:flex;align-items:center;justify-content:center;width:288px;min-height:560px;z-index:1}
+
+/* ============ PRICE TAG PRODUCT BADGE ============ */
+.qr-tag{
+  width:138px;
+  background:var(--paper);
+  border:1px solid rgba(20,20,20,0.16);
+  border-radius:14px;
+  padding:12px 10px 10px;
+  transform:rotate(3deg);
+  box-shadow:0 20px 38px -18px rgba(20,20,20,.35), 0 0 0 1px rgba(255,255,255,0.9) inset;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  position:absolute;
+  left:calc(100% - 14px);
+  top:60px;
+  z-index:1;
+}
+.qr-tag .tag-hole{
+  width:7px;
+  height:7px;
+  background:var(--ground);
+  border:1.5px solid rgba(20,20,20,0.22);
+  border-radius:50%;
+  margin-bottom:6px;
+}
+.qr-tag .tag-title{
+  font-size:11px;
+  font-weight:600;
+  color:var(--ink);
+  line-height:1.2;
+}
+.qr-tag .tag-price{
+  font-family:var(--disp);
+  font-size:19px;
+  font-weight:600;
+  color:var(--fig);
+  margin:2px 0 6px;
+  letter-spacing:-0.02em;
+}
+.qr-tag .qr{
+  width:92px;
+  height:92px;
+  border-radius:6px;
+  padding:3px;
+  background:#fff;
+  border:1px solid var(--hair);
+}
+.qr-tag small{
+  display:block;
+  text-align:center;
+  font-size:8.5px;
+  font-weight:700;
+  letter-spacing:.08em;
+  color:var(--brand-orange);
+  margin-top:5px;
+}
+
+.scroll-hint{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:50;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#413d38;
+  pointer-events:none;transition:opacity .4s var(--ease)}
+.scroll-hint i{width:2px;height:40px;background:rgba(20,20,20,.22);position:relative;overflow:hidden;display:block;border-radius:2px}
+.scroll-hint i::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;background:var(--brand-orange);animation:hintdrop 2.2s var(--ease) infinite}
+.scroll-hint.on-payoff{position:absolute;bottom:26px;z-index:2;opacity:0;color:var(--pay-soft)}
+.scroll-hint.on-payoff i{background:rgba(255,255,255,.22)}
+.scroll-hint.on-payoff i::after{background:var(--mint)}
+@keyframes hintdrop{0%{top:-40%}70%,100%{top:110%}}
+
+/* ============ SECTION 3: HOW IT WORKS (FIXED LOCK) ============ */
+.panel{position:relative;z-index:2;background:var(--ground);min-height:260svh;
+  display:flex;align-items:flex-start;padding:120px 0 110px;scroll-snap-align:start}
+
+#panel-3 {
+    /* Reduced from 260svh to 180svh. 
+       Preserves ~80vh of scroll runway for sticky animation 
+       while eliminating massive dead space. */
+    min-height: 180svh !important;
+    padding-top: 80px !important;
+    padding-bottom: 60px !important;
+}
+
+#panel-3 .wrap{
+    transform: translateY(0px);
+    width:100%;
+    position:sticky;
+    top:70px;
+    /* Reduced from 480px to 40px. 
+       Scroll runway now handled by parent min-height. */
+    padding-bottom: 40px !important;
+}
+
+.panel-header{text-align:center;margin-bottom:36px}
+.panel-eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:8px}
+.panel-eyebrow::before, .panel-eyebrow::after{content:"";width:16px;height:2px;background:var(--brand-orange)}
+
+/* ---- three steps ---- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;position:relative;
+  opacity:0;transform:translateY(20px);
+  transition:opacity .5s ease,transform .6s var(--ease)}
+.steps.in{opacity:1;transform:none}
+.step-card{position:relative;background:var(--paper);border:1px solid rgba(20,20,20,.10);
+  border-radius:20px;padding:22px 22px 28px;display:flex;flex-direction:column;
+  box-shadow:0 26px 46px -28px rgba(20,20,20,.42), 0 2px 5px rgba(20,20,20,.05), 0 0 0 1px rgba(255,255,255,.9) inset;
+  transition:transform .55s var(--ease)}
+.s1{z-index:3}
+.s2{z-index:2;transform:translateX(calc(-100% - 28px))}
+.s3{z-index:1;transform:translateX(calc(-200% - 56px))}
+.steps.d2 .s2{transform:none}
+.steps.d3 .s3{transform:none}
+
+.step-art{height:238px;border-radius:14px;background:#f1efea;border:1px solid rgba(20,20,20,.05);
+  display:flex;align-items:center;justify-content:center;margin-bottom:22px;overflow:hidden}
+.step-n{font-family:var(--disp);font-size:38px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.step-rule{width:44px;height:3px;background:var(--accent);border-radius:2px;margin:9px 0 15px}
+.step-h{font-family:var(--disp);font-weight:500;font-size:26px;line-height:1.12;letter-spacing:-.02em;margin-bottom:9px}
+.step-p{color:var(--soft);font-size:14.5px;line-height:1.5}
+
+.step-flow{position:absolute;top:300px;left:calc((100% - 56px)/3 + 14px);
+  transform:translate(-50%,-50%);opacity:0;color:var(--accent);z-index:4;
+  transition:left .5s var(--ease),opacity .35s ease}
+.steps.f2 .step-flow{opacity:1}
+.steps.f3 .step-flow{left:calc((100% - 56px)/3*2 + 42px)}
+
+.steps-note {
+  /* Adjusted margin since we removed 480px of padding */
+  margin: 20px auto 0 !important;
+  max-width: none;
+  text-align: center;
+  color: var(--soft);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.steps-note b{color:var(--ink);font-weight:600}
+
+/* Step indicator */
+.step-indicator{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;
+  font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-orange);
+  pointer-events:none;opacity:0;z-index:10;animation:stepbounce 1.6s ease-in-out infinite;
+  top:-35px;left:50%;transform:translateX(-50%)}
+.step-indicator.active{opacity:1}
+.step-indicator-text{font-size:11px;text-align:center;line-height:1.2;max-width:70px}
+.step-indicator-arrow{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--brand-orange);display:block}
+@keyframes stepbounce{0%{transform:translateX(-50%) translateY(-3px)}50%{transform:translateX(-50%) translateY(1px)}100%{transform:translateX(-50%) translateY(-3px)}}
+
+/* panel-3 scroll hint - positioned at bottom of visible content */
+#panel-3 .scroll-hint {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  margin: 40px auto 0 !important;
+  color: var(--soft);
+  opacity: 1;
+  z-index: 2;
+}
+#panel-3 .scroll-hint i {
+  background: rgba(20,20,20,.15);
+}
+#panel-3 .scroll-hint i::after {
+  background: var(--accent);
+}
+
+/* card 1 art: inventory entry */
+.entry{width:230px;background:var(--paper);border:1px solid var(--hair);border-radius:12px;
+  padding:14px;box-shadow:0 12px 24px -16px rgba(20,20,20,.35)}
+.entry-t{font-size:12px;font-weight:700;letter-spacing:-.01em;margin-bottom:12px}
+.entry-l{font-size:8px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--soft);display:block;margin-bottom:4px}
+.entry-f{background:var(--ground);border:1px solid var(--hair);border-radius:7px;padding:7px 8px;font-size:11px;font-weight:500}
+.entry-f.ph{color:#a09a92;font-weight:400}
+.entry-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}
+.entry-save{background:var(--accent);color:#fff;border-radius:8px;padding:9px;text-align:center;font-size:11px;font-weight:600}
+
+/* card 2 art: generated code */
+.qr-card{background:var(--paper);border:1px solid var(--hair);border-radius:12px;padding:14px 14px 11px;
+  box-shadow:0 12px 24px -16px rgba(20,20,20,.35);display:flex;flex-direction:column;align-items:center}
+.qr-card .qr{width:130px;height:130px}
+.qr-card small{display:block;font-size:8px;font-weight:700;letter-spacing:.11em;color:var(--brand-orange);margin-top:10px}
+
+/* card 3 art: mini phone */
+.mini-phone{width:156px;background:#0f0f11;border-radius:26px;padding:6px;
+  box-shadow:0 18px 32px -18px rgba(20,20,20,.55),0 0 0 1px rgba(255,255,255,.09) inset}
+.mini-screen{position:relative;background:var(--paper);border-radius:21px;overflow:hidden;height:198px;display:flex;flex-direction:column}
+.mini-island{position:absolute;top:5px;left:50%;transform:translateX(-50%);width:52px;height:15px;background:#0f0f11;border-radius:999px;z-index:2}
+.mini-status{display:flex;justify-content:space-between;padding:7px 11px 3px;font-size:8px;font-weight:600}
+.mini-body{padding:3px 11px 10px;display:flex;flex-direction:column;flex:1}
+.mini-row{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--hair)}
+.mini-row .dot{flex:none;width:7px;height:7px;border-radius:2px}
+.mini-row .mini-l{flex:1;font-size:9px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-row b{font-size:9px;font-variant-numeric:tabular-nums}
+.mini-total{display:flex;justify-content:space-between;font-size:10px;font-weight:600;padding-top:6px;margin-top:4px;border-top:1.5px solid var(--ink)}
+.mini-chip{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:5px;
+  background:rgba(28,107,63,.12);color:var(--success);font-size:9px;font-weight:600;padding:6px;border-radius:999px}
+.mini-chip svg{width:9px;height:9px}
+#mini-demo .mini-scan,#mini-demo .mini-cart,#mini-demo .mini-paid{transition:opacity .3s ease}
+#mini-demo[data-state="scan"] .mini-scan{opacity:1!important}
+#mini-demo[data-state="scan"] .mini-cart,#mini-demo[data-state="scan"] .mini-paid{opacity:0!important}
+#mini-demo[data-state="cart"] .mini-cart{opacity:1!important}
+#mini-demo[data-state="cart"] .mini-scan,#mini-demo[data-state="cart"] .mini-paid{opacity:0!important}
+#mini-demo[data-state="paid"] .mini-paid{opacity:1!important}
+#mini-demo[data-state="paid"] .mini-scan,#mini-demo[data-state="paid"] .mini-cart{opacity:0!important}
+
+/* ============ SECTION 4: SELL ANYWHERE (FIXED LOCK) ============ */
+.panel-sell{
+  position:relative;
+  z-index:2;
+  background:var(--ground);
+  border-top:1px solid var(--hair);
+  /* Reduced from 260svh to 160svh to maintain sticky lock 
+     without excess whitespace below the phone mockup */
+  min-height: 160svh !important;
+  padding: 100px 0 80px !important;
+  scroll-snap-align:start;
+}
+.sell-grid{
+  display:grid;
+  grid-template-columns:1.1fr 0.9fr;
+  gap:64px;
+  align-items:center;
+  /* Keep sticky positioning intact */
+  position:sticky;
+  top:70px;
+  width:100%;
+}
+.sell-h{
+  font-family:var(--disp);
+  font-weight:500;
+  font-size:3.2rem;
+  line-height:1.08;
+  letter-spacing:-.025em;
+  margin:16px 0 20px;
+  color:var(--ink);
+}
+.sell-lede{
+  color:var(--soft);
+  font-size:1.05rem;
+  line-height:1.6;
+  margin-bottom:32px;
+}
+.sell-features{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  margin-bottom:36px;
+}
+.sell-feat-card{
+  background:var(--paper);
+  border:1px solid rgba(20,20,20,.1);
+  border-radius:14px;
+  padding:20px;
+  box-shadow:0 4px 12px rgba(0,0,0,.03);
+}
+.sell-feat-title{
+  font-weight:600;
+  font-size:15px;
+  margin-bottom:6px;
+  color:var(--ink);
+}
+.sell-feat-desc{
+  font-size:13px;
+  color:var(--soft);
+  line-height:1.45;
+}
+.sell-stage{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+}
+
+/* ============ REAL PHONE (shared) ============ */
+.phone{width:288px;position:relative;z-index:2;background:#0f0f11;border-radius:46px;padding:11px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.09) inset,0 2px 0 rgba(255,255,255,.05) inset}
+.phone.held{box-shadow:0 0 0 1px rgba(255,255,255,.09) inset,0 2px 0 rgba(255,255,255,.05) inset,0 42px 70px -30px rgba(20,20,20,.5)}
+.phone-screen{background:var(--paper);border-radius:35px;overflow:hidden;position:relative}
+.p-island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:92px;height:26px;background:#0f0f11;border-radius:999px;z-index:6}
+.p-island::after{content:"";position:absolute;right:9px;top:50%;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;background:#1c1c20;box-shadow:inset 0 0 0 2px #2c2c31}
+.btn-side{position:absolute;width:3px;border-radius:2px;background:#2a2a2e;z-index:1}
+.btn-side.power{right:-3px;top:118px;height:58px}
+.btn-side.vol1{left:-3px;top:100px;height:34px}
+.btn-side.vol2{left:-3px;top:142px;height:34px}
+.p-status{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 8px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.p-icons{display:flex;align-items:center;gap:6px;color:var(--ink)}
+.p-body{position:relative;height:430px}
+.p-view{position:absolute;inset:0;padding:14px 16px;display:flex;flex-direction:column;opacity:0;transform:translateY(10px);transition:opacity .45s var(--ease),transform .45s var(--ease);pointer-events:none}
+.scan-field{flex:1;background:var(--ink);border-radius:var(--r-feat);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.qr-frame{position:relative;width:172px;height:172px;background:#fff;border-radius:12px;padding:12px}
+.qr{width:100%;height:100%;color:var(--ink)}
+.corner{position:absolute;width:22px;height:22px;border:2.5px solid var(--accent)}
+.c1{top:-7px;left:-7px;border-right:0;border-bottom:0;border-radius:4px 0 0 0}
+.c2{top:-7px;right:-7px;border-left:0;border-bottom:0;border-radius:0 4px 0 0}
+.c3{bottom:-7px;left:-7px;border-right:0;border-top:0;border-radius:0 0 0 4px}
+.c4{bottom:-7px;right:-7px;border-left:0;border-top:0;border-radius:0 0 4px 0}
+.beam{position:absolute;left:6%;right:6%;top:8%;height:2px;background:var(--accent);border-radius:2px;
+  box-shadow:0 0 14px 3px rgba(22,115,91,.5);animation:sweep 2.3s ease-in-out infinite}
+@keyframes sweep{0%{top:8%}50%{top:88%}100%{top:8%}}
+.scan-label{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#c9c5bd;font-size:11.5px;letter-spacing:.06em}
+.scan-label b{color:#fff;font-weight:600}
+.prow{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--hair);font-size:13.5px}
+.prow .grow{flex:1;min-width:0}
+.prow b{font-variant-numeric:tabular-nums}
+.pname{font-weight:500}
+.psub{font-size:11.5px;color:var(--soft)}
+.dot{flex:none;width:11px;height:11px;border-radius:4px}
+.dot-mug{background:var(--terracotta)}
+.dot-candle{background:var(--fig)}
+.cart-total{display:flex;justify-content:space-between;padding:12px 2px;font-weight:600;border-top:2px solid var(--ink);margin-top:4px}
+
+/* Staked Full-width Apple Pay and Google Pay Buttons */
+.pay-stack{display:flex;flex-direction:column;gap:10px;margin-top:auto;width:100%}
+.pay-heading{font-size:14px;font-weight:600;color:var(--ink);text-align:center;margin-bottom:2px}
+
+.wallet-btn-full{width:100%;height:46px;border-radius:12px;border:0;cursor:pointer;padding:0;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  transition:transform .15s var(--ease),filter .15s,box-shadow .15s}
+
+.wallet-btn-full.apple{background:#000;color:#fff}
+.wallet-btn-full.apple:hover{background:#111;filter:brightness(1.1)}
+
+.wallet-btn-full.google{background:#ffffff;color:#3c4043;border:1px solid #dadce0;box-shadow:0 1px 2px rgba(60,64,67,.08)}
+.wallet-btn-full.google:hover{background:#f8f9fa;border-color:#d2d4d7}
+
+.wallet-btn-full:active{transform:scale(.98)}
+
+.wallet-btn-full svg{height:22px;width:auto;display:block}
+.wallet-btn-full.google svg{height:20px}
+
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;display:none;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.demo[data-state="pay"] .wallet-btn-full.apple .ap-content{display:none}
+.demo[data-state="pay"] .wallet-btn-full.apple .spin{display:block}
+
+.paid-center{margin:auto;text-align:center}
+.bigcheck{width:74px;height:74px;margin:0 auto 14px}
+.bigcheck circle{fill:none;stroke:var(--success);stroke-width:2.5;stroke-dasharray:164;stroke-dashoffset:164}
+.bigcheck path{fill:none;stroke:var(--success);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:36;stroke-dashoffset:36}
+.paid-amt{font-family:var(--disp);font-size:30px;letter-spacing:-.02em}
+.paid-meta{font-size:12px;color:var(--soft);margin-top:4px}
+.demo .v-scan,.demo .v-cart,.demo .v-paid{opacity:0;transform:translateY(10px)}
+.demo[data-state="scan"] .v-scan,.demo[data-state="cart"] .v-cart,.demo[data-state="pay"] .v-cart,.demo[data-state="paid"] .v-paid{opacity:1;transform:none;pointer-events:auto}
+.demo .beam{opacity:0;transition:opacity .3s}
+.demo[data-state="scan"] .beam{opacity:1}
+.demo[data-state="paid"] .bigcheck circle{animation:draw .55s var(--ease) forwards}
+.demo[data-state="paid"] .bigcheck path{animation:draw .45s var(--ease) .35s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ============ SECTION 5: COMPARE ============ */
+.panel-compare{position:relative;z-index:2;background:var(--paper);border-top:1px solid var(--hair);padding:120px 0}
+.compare-head{max-width:620px;margin:0 auto 48px;text-align:center}
+.compare-h{font-family:var(--disp);font-weight:500;font-size:2.6rem;line-height:1.12;letter-spacing:-.025em;margin:16px 0 14px;color:var(--ink)}
+.compare-lede{color:var(--soft);font-size:1.05rem;line-height:1.6}
+.compare-table-wrap{background:var(--ground);border:1px solid rgba(20,20,20,.1);border-radius:var(--r-feat);overflow:hidden;box-shadow:0 26px 46px -28px rgba(20,20,20,.25);overflow-x:auto}
+.compare-table{width:100%;border-collapse:collapse;min-width:560px}
+.compare-table th,.compare-table td{padding:18px 22px;text-align:left;font-size:14.5px;border-bottom:1px solid var(--hair);vertical-align:top;line-height:1.45}
+.compare-table th{font-family:var(--body);font-weight:700;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);background:var(--paper)}
+.compare-table th.col-brand{color:var(--accent)}
+.compare-table td:first-child,.compare-table th:first-child{font-weight:600;color:var(--ink);width:26%}
+.compare-table tr:last-child td{border-bottom:0}
+.compare-table td.hl{color:var(--accent);font-weight:600}
+.compare-table td,.compare-table th{width:37%}
+.compare-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:14px;margin-top:20px;font-size:12.5px;color:var(--soft)}
+.compare-foot a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.compare-etsy{margin-top:36px;background:var(--paper);border:1px solid rgba(20,20,20,.1);border-radius:var(--r-panel);padding:26px 28px;display:flex;align-items:center;gap:24px;justify-content:space-between;flex-wrap:wrap;box-shadow:0 4px 12px rgba(0,0,0,.03)}
+.compare-etsy-title{font-weight:700;font-size:15.5px;margin-bottom:4px;color:var(--ink)}
+.compare-etsy-desc{color:var(--soft);font-size:13.5px;max-width:52ch;line-height:1.5}
+
+/* ============ SECTION 6: FINAL CTA ============ */
+.panel-cta{position:relative;z-index:2;background:linear-gradient(160deg,var(--pay-bg1) 0%,var(--pay-bg2) 55%,var(--pay-bg3) 100%);color:var(--pay-text);padding:130px 0;text-align:center;overflow:hidden}
+.cta-h{font-family:var(--disp);font-weight:500;font-size:3.1rem;line-height:1.08;letter-spacing:-.025em;margin:16px auto 18px;max-width:17ch;color:#fff}
+.cta-lede{color:var(--pay-soft);max-width:46ch;margin:0 auto 34px;font-size:1.05rem}
+.cta-actions{display:flex;justify-content:center;margin-bottom:16px}
+.cta-actions .btn{width:auto}
+.cta-note{font-size:12.5px;color:var(--pay-soft);opacity:.85}
+
+/* ============ FOOTER ============ */
+.site-footer{position:relative;z-index:2;background:var(--ground);border-top:1px solid var(--hair);padding:64px 0 32px}
+.footer-top{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:40px;padding-bottom:40px;border-bottom:1px solid var(--hair)}
+.footer-brand{display:flex;align-items:center;gap:10px;margin-bottom:14px;text-decoration:none}
+.footer-tag{color:var(--soft);font-size:13.5px;max-width:32ch;line-height:1.55}
+.footer-col-h{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-bottom:14px}
+.footer-links{display:flex;flex-direction:column;gap:11px}
+.footer-links a{font-size:14px;color:var(--ink);text-decoration:none}
+.footer-links a:hover{color:var(--accent)}
+.footer-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;padding-top:26px;font-size:12px;color:var(--soft)}
+.footer-legal{max-width:74ch;line-height:1.65}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 900px){
+  .sell-grid{grid-template-columns:1fr;gap:40px}
+  .sell-stage{order:-1}
+  .footer-top{grid-template-columns:1fr 1fr;gap:32px 24px}
+  .compare-etsy{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  .reveal,.reveal-r{opacity:1;transform:none}
+  .beam{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="EdgeForge Works home">
+      <svg class="brand-mark" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+        <path d="M4 14V6C4 4.89543 4.89543 4 6 4H14" stroke="#141414" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M32 22V30C32 31.1046 31.1046 32 30 32H22" stroke="#141414" stroke-width="3.5" stroke-linecap="round"/>
+        <rect x="13" y="13" width="10" height="10" rx="2.5" fill="#f05a3c"/>
+      </svg>
+      <span class="brand-name">edgeforge<span>.works</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#panel-3">How it works</a>
+      <a href="#compare">Compare</a>
+      <a href="/faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary" href="/login">Vendor login</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- PANEL 2: pinned behind, revealed as the hero lifts off -->
+  <section class="payoff" id="payoff" aria-label="The moment a sale lands">
+    <div class="payoff-glow" aria-hidden="true"></div>
+    <svg class="payoff-mark" viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="26" stroke="currentColor" stroke-width="2"/><path d="M17 29l8 8 15-17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="wrap payoff-grid">
+      <div class="payoff-copy">
+        <p class="payoff-eyebrow reveal">The moment it lands</p>
+        <h2 class="payoff-h reveal" style="--d:.1s">Sold while you're<br>still talking.</h2>
+        <p class="payoff-lede reveal" style="--d:.15s">Can't catch every customer in a rush? Your QR tags sells silently—and turns their phone into your register. They scan, browse, and self-checkout with Apple or Google Pay. No card reader needed. Just a green check on your phone: you're instantly paid.</p>
+        <div class="payoff-cta reveal" style="--d:.2s">
+          <a class="btn btn-payoff btn-lg" href="/signup">Start free <span class="arr">→</span></a>
+        </div>
+      </div>
+      <div class="payoff-stage">
+        <div class="payoff-phone-wrap" id="payoffPhoneWrap">
+          <div class="phone held payoff-phone">
+            <span class="btn-side power"></span><span class="btn-side vol1"></span><span class="btn-side vol2"></span>
+            <div class="phone-screen">
+              <span class="p-island"></span>
+              <div class="p-status">
+                <span>9:42</span>
+                <span class="p-icons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.3" y="6" width="3" height="6" rx="1"/><rect x="8.6" y="3.5" width="3" height="8.5" rx="1"/><rect x="12.9" y="1" width="3" height="11" rx="1"/></svg>
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1.5 4.5a10 10 0 0113 0"/><path d="M4 7.2a6.5 6.5 0 018 0"/><circle cx="8" cy="10" r="1.4" fill="currentColor" stroke="none"/></svg>
+                  <svg width="24" height="12" viewBox="0 0 24 12" fill="none" aria-hidden="true"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="13" height="8" rx="1.5" fill="currentColor"/><path d="M22.5 4v4a2 2 0 000-4z" fill="currentColor" opacity=".5"/></svg>
+                </span>
+              </div>
+              <div class="p-body">
+                <div class="pp-body" id="payoffScreen">
+                  <div class="pp-check" aria-hidden="true">
+                    <svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="25"/><path d="M17 29l8 8 15-16"/></svg>
+                  </div>
+                  <div class="pp-title">Payment received</div>
+                  <div class="pp-amt">$24.50</div>
+                  <div class="pp-sub">2 items · Booth 12</div>
+                  <div class="pp-sub2">Visa ·· 4242 · just now</div>
+                  <div class="pp-chip">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>
+                    Sale complete
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint on-payoff" id="payoffHint" aria-hidden="true"><span>Scroll</span><i></i></div>
+  </section>
+
+  <!-- RUNWAY: hero sits at its top and lifts away to reveal payoff -->
+  <div class="lift-runway">
+    <section class="hero" id="top">
+      <div class="hero-image" role="img" aria-label="Independent makers working with shoppers at an indoor market"></div>
+
+      <div class="wrap hero-grid">
+        <div class="cta-card reveal">
+          <h1 class="h1">Turn every product into <em>a&nbsp;checkout.</em></h1>
+          <p class="card-sub">Built for makers, market vendors, and pop-ups. You scan products to build a cart. They scan to checkout and pay — <b>while you keep working the crowd.</b></p>
+          <a class="btn btn-primary btn-lg" href="/signup">Start free <span class="arr">→</span></a>
+          <span class="card-note"><strong>No credit card required</strong> · No card reader · No monthly fee</span>
+        </div>
+
+        <div class="hero-stage reveal-r" style="--d:.2s">
+          <div class="stage-rings" aria-hidden="true">
+            <i class="ring r1"><span class="orb orb-a"></span></i>
+            <i class="ring r2"><span class="orb orb-b"></span><span class="orb orb-c"></span></i>
+            <i class="ring r3"></i>
+          </div>
+          <div class="stage-col">
+            <div class="phone held demo" id="demo" data-state="scan" aria-label="Animated demo: a shopper scans a QR and pays">
+              <span class="btn-side power"></span><span class="btn-side vol1"></span><span class="btn-side vol2"></span>
+              <div class="phone-screen">
+                <span class="p-island"></span>
+                <div class="p-status">
+                  <span>9:41</span>
+                  <span class="p-icons">
+                    <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.3" y="6" width="3" height="6" rx="1"/><rect x="8.6" y="3.5" width="3" height="8.5" rx="1"/><rect x="12.9" y="1" width="3" height="11" rx="1"/></svg>
+                    <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1.5 4.5a10 10 0 0113 0"/><path d="M4 7.2a6.5 6.5 0 018 0"/><circle cx="8" cy="10" r="1.4" fill="currentColor" stroke="none"/></svg>
+                    <svg width="24" height="12" viewBox="0 0 24 12" fill="none" aria-hidden="true"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="13" height="8" rx="1.5" fill="currentColor"/><path d="M22.5 4v4a2 2 0 000-4z" fill="currentColor" opacity=".5"/></svg>
+                  </span>
+                </div>
+                <div class="p-body">
+                  <div class="p-view v-scan">
+                    <div class="scan-field">
+                      <div class="qr-frame">
+                        <svg class="qr" id="heroQR" aria-hidden="true"></svg>
+                        <div class="beam"></div>
+                        <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+                      </div>
+                      <p class="scan-label">Scanning · <b>Booth 12</b></p>
+                    </div>
+                  </div>
+                  <div class="p-view v-cart">
+                    <div class="prow"><span class="dot dot-mug" aria-hidden="true"></span><span class="grow"><span class="pname">Stoneware Mug</span><br><span class="psub">Booth 12 · scanned</span></span><b>$18.00</b></div>
+                    <div class="prow"><span class="dot dot-candle" aria-hidden="true"></span><span class="grow"><span class="pname">Soy Candle — Fig</span><br><span class="psub">Booth 12 · scanned</span></span><b>$6.50</b></div>
+                    <div class="cart-total"><span>Total</span><span>$24.50</span></div>
+                    
+                    <div class="pay-stack">
+                      <div class="pay-heading">Pay with one tap</div>
+                      <button class="wallet-btn-full apple" type="button" aria-label="Pay with Apple Pay">
+                        <span class="ap-content">
+                          <svg viewBox="0 0 140 40" role="img" aria-label="Apple Pay" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#fff" d="M15.5 20.2c0-3.2 2.6-4.8 2.7-4.9-1.5-2.2-3.8-2.5-4.6-2.5-2-.2-3.8 1.1-4.8 1.1-1 0-2.5-1.1-4.1-1.1-2.1 0-4.1 1.2-5.2 3.1-2.2 3.8-.6 9.4 1.6 12.5 1.1 1.5 2.3 3.2 4 3.1 1.6-.1 2.2-1 4.1-1s2.5 1 4.1 1c1.7 0 2.8-1.5 3.8-3 1.2-1.8 1.7-3.5 1.7-3.6-.1 0-3.3-1.3-3.3-5.1zM12.4 8.9c.9-1.1 1.5-2.6 1.3-4.1-1.3.1-2.8.9-3.7 1.9-.8.9-1.5 2.4-1.3 3.9 1.4.1 2.8-.6 3.7-1.7z"/>
+                            <text x="32" y="27" fill="#fff" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.3">Pay</text>
+                          </svg>
+                        </span>
+                        <span class="spin" aria-hidden="true"></span>
+                      </button>
+                      
+                      <button class="wallet-btn-full google" type="button" aria-label="Pay with Google Pay">
+                        <svg viewBox="0 0 140 40" role="img" aria-label="Google Pay" xmlns="http://www.w3.org/2000/svg">
+                          <path fill="#4285F4" d="M22.4 20.4c0-.7-.06-1.36-.18-2H14v3.8h4.74c-.2 1.1-.82 2.04-1.76 2.66v2.2h2.84c1.66-1.54 2.58-3.8 2.58-6.66z"/>
+                          <path fill="#34A853" d="M14 28.5c2.34 0 4.3-.78 5.74-2.1l-2.84-2.2c-.78.52-1.78.82-2.9.82-2.24 0-4.14-1.5-4.82-3.54H6.24v2.28C7.66 26.6 10.6 28.5 14 28.5z"/>
+                          <path fill="#FBBC05" d="M9.18 21.48c-.18-.52-.28-1.08-.28-1.66s.1-1.14.28-1.66v-2.28H6.24C5.66 17.04 5.34 18.38 5.34 19.82s.32 2.78.9 3.94l2.94-2.28z"/>
+                          <path fill="#EA4335" d="M14 11.14c1.26 0 2.4.44 3.3 1.28l2.46-2.46C18.28 8.56 16.32 7.7 14 7.7c-3.4 0-6.34 1.9-7.76 4.74l2.94 2.28c.68-2.04 2.58-3.58 4.82-3.58z"/>
+                          <text x="32" y="27" fill="#3c4043" font-family="'Google Sans', 'Product Sans', Helvetica, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="-0.2">Pay</text>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="p-view v-paid">
+                    <div class="paid-center">
+                      <svg class="bigcheck" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26"/><path d="M17 29l8 8 15-17"/></svg>
+                      <div class="paid-amt">$24.50</div>
+                      <div class="paid-meta">Paid · Booth 12 · EdgeForge Works</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="qr-tag" role="img" aria-label="Example EdgeForge Works price tag for Soy Candle — Fig, six dollars and fifty cents, with a product QR code">
+              <span class="tag-hole" aria-hidden="true"></span>
+              <span class="tag-title">Soy Candle — Fig</span>
+              <span class="tag-price">$6.50</span>
+              <svg class="qr" id="tagQR" aria-hidden="true"></svg>
+              <small>SCAN TO BUY</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-hint" aria-hidden="true"><span>Scroll</span><i></i></div>
+    </section>
+    <span class="payoff-anchor" id="payoff-view" aria-hidden="true"></span>
+  </div>
+
+  <!-- PANEL 3 -->
+  <section class="panel" id="panel-3">
+    <div class="wrap">
+      
+      <div class="panel-header">
+        <span class="panel-eyebrow">How it works</span>
+      </div>
+
+      <div class="steps" id="steps">
+
+        <div class="step-indicator" id="stepIndicator">
+          <div class="step-indicator-text" id="indicatorText">Start Here</div>
+          <div class="step-indicator-arrow"></div>
+        </div>
+
+        <svg class="step-flow" width="38" height="14" viewBox="0 0 38 14" fill="none" aria-hidden="true">
+          <path d="M0 7h34" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M28 1.5L34.5 7 28 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+        <article class="step-card s1">
+          <div class="step-art">
+            <div class="entry" aria-hidden="true">
+              <div class="entry-t">Add product</div>
+              <span class="entry-l">Product name</span>
+              <div class="entry-f">Stoneware Mug</div>
+              <div class="entry-g">
+                <div><span class="entry-l">Price</span><div class="entry-f">$18.00</div></div>
+                <div><span class="entry-l">Category</span><div class="entry-f ph">Ceramics</div></div>
+              </div>
+              <div class="entry-save">Save product</div>
+            </div>
+          </div>
+          <div class="step-n">1</div>
+          <div class="step-rule"></div>
+          <h3 class="step-h">Add the product</h3>
+          <p class="step-p">Enter name, price, category. Or import existing inventory.</p>
+        </article>
+
+        <article class="step-card s2">
+          <div class="step-art">
+            <div class="qr-card" aria-hidden="true">
+              <svg class="qr" id="stepQR"></svg>
+              <small>STONEWARE MUG · $18.00</small>
+            </div>
+          </div>
+          <div class="step-n">2</div>
+          <div class="step-rule"></div>
+          <h3 class="step-h">QR code created</h3>
+          <p class="step-p">Automatic. Print it or send a link. No manual work.</p>
+        </article>
+
+        <article class="step-card s3">
+          <div class="step-art">
+            <div class="mini-phone" aria-hidden="true">
+              <div class="mini-screen">
+                <span class="mini-island"></span>
+                <div class="mini-status"><span>9:41</span><span>Booth 12</span></div>
+                <div class="mini-body">
+                  <div class="mini-row"><span class="dot dot-mug"></span><span class="mini-l">Stoneware Mug</span><b>$18.00</b></div>
+                  <div class="mini-row"><span class="dot dot-candle"></span><span class="mini-l">Soy Candle — Fig</span><b>$6.50</b></div>
+                  <div class="mini-total"><span>Total</span><span>$24.50</span></div>
+                  <div class="mini-chip">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>
+                    Paid
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="step-n">3</div>
+          <div class="step-rule"></div>
+          <h3 class="step-h">Scan to cart to pay</h3>
+          <p class="step-p">Scan products to build a cart. Customer scans the checkout QR and pays instantly.</p>
+        </article>
+
+      </div>
+      <p class="steps-note" style="white-space: nowrap; max-width: none;">One catalog, synced everywhere. Change a price — it updates in the QR, the cart, the embed, <b>instantly</b>.</p>
+
+      <!-- scroll hint on panel-3 -->
+      <div class="scroll-hint" aria-hidden="true"><span>Scroll</span><i></i></div>
+    </div>
+  </section>
+
+  <!-- PANEL 4: SELL ANYWHERE SECTION -->
+  <section class="panel-sell" id="sell-anywhere">
+    <div class="wrap sell-grid">
+      <div class="sell-copy reveal">
+        <span class="panel-eyebrow">Omnichannel Sales</span>
+        <h2 class="sell-h">Sell Anywhere.<br>In Person & Online.</h2>
+        <p class="sell-lede">Whether you're setting up a booth at a weekend market, dropping products on Instagram, or embedding checkouts on your portfolio site, EdgeForge keeps your catalog synced automatically.</p>
+        
+        <div class="sell-features">
+          <div class="sell-feat-card">
+            <div class="sell-feat-title">QR Point of Sale</div>
+            <p class="sell-feat-desc">Print tags for physical booths. Customers scan and pay instantly from their phones without app downloads.</p>
+          </div>
+          <div class="sell-feat-card">
+            <div class="sell-feat-title">Direct Web Links</div>
+            <p class="sell-feat-desc">Share direct checkout links via text, email, or social media for instant single-item purchases.</p>
+          </div>
+          <div class="sell-feat-card">
+            <div class="sell-feat-title">Embeddable Widgets</div>
+            <p class="sell-feat-desc">Drop one-click buy buttons and product cards onto any website or blog with zero coding.</p>
+          </div>
+          <div class="sell-feat-card">
+            <div class="sell-feat-title">Real-Time Sync</div>
+            <p class="sell-feat-desc">Inventory and pricing updates propagate immediately across all sales channels at once.</p>
+          </div>
+        </div>
+
+        <a class="btn btn-primary btn-lg" href="/signup" style="width:auto">Explore Channel Integrations <span class="arr">→</span></a>
+      </div>
+
+      <div class="sell-stage reveal-r" style="--d:.2s">
+        <div class="phone held" aria-label="EdgeForge Works product checkout view">
+          <span class="btn-side power"></span><span class="btn-side vol1"></span><span class="btn-side vol2"></span>
+          <div class="phone-screen">
+            <span class="p-island"></span>
+            <div class="p-status">
+              <span>12:00</span>
+              <span class="p-icons">
+                <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.3" y="6" width="3" height="6" rx="1"/><rect x="8.6" y="3.5" width="3" height="8.5" rx="1"/><rect x="12.9" y="1" width="3" height="11" rx="1"/></svg>
+                <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1.5 4.5a10 10 0 0113 0"/><path d="M4 7.2a6.5 6.5 0 018 0"/><circle cx="8" cy="10" r="1.4" fill="currentColor" stroke="none"/></svg>
+                <svg width="24" height="12" viewBox="0 0 24 12" fill="none" aria-hidden="true"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="13" height="8" rx="1.5" fill="currentColor"/><path d="M22.5 4v4a2 2 0 000-4z" fill="currentColor" opacity=".5"/></svg>
+              </span>
+            </div>
+            
+            <!-- SINGLE PRODUCT DETAIL PAGE (PDP) PHONE SCREEN -->
+            <div class="p-body" style="padding: 12px 14px; overflow-y: auto;">
+              <div class="pdp-container" style="display: flex; flex-direction: column; gap: 10px;">
+                
+                <!-- Hero Product Image -->
+                <div style="width: 100%; height: 130px; background: #f0ebe1; border-radius: 12px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center;">
+                  <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#7c5f8e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 8h1a4 4 0 0 1 0 8h-1"/>
+                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/>
+                    <line x1="6" y1="2" x2="6" y2="4"/>
+                    <line x1="10" y1="2" x2="10" y2="4"/>
+                    <line x1="14" y1="2" x2="14" y2="4"/>
+                  </svg>
+                  <span style="position: absolute; top: 8px; right: 8px; background: rgba(20,20,20,0.06); font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; color: var(--soft);">BOOTH 12</span>
+                </div>
+
+                <!-- Title & Price Header -->
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <h3 style="font-family: var(--body); font-weight: 700; font-size: 14.5px; color: var(--ink); line-height: 1.2;">Hand-Thrown Stoneware Mug</h3>
+                    <span style="font-family: var(--disp); font-size: 18px; font-weight: 600; color: var(--ink);">$34.00</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 4px; margin-top: 2px;">
+                    <span style="color: #f5a623; font-size: 11px;">★★★★★</span>
+                    <span style="font-size: 10px; color: var(--soft); font-weight: 500;">(48 reviews)</span>
+                  </div>
+                </div>
+
+                <!-- Glaze Swatches -->
+                <div>
+                  <span style="display: block; font-size: 9px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--soft); margin-bottom: 4px;">Glaze Finish</span>
+                  <div style="display: flex; gap: 8px; align-items: center;">
+                    <button style="width: 20px; height: 20px; border-radius: 50%; background: #7c5f8e; border: 2px solid var(--ink); cursor: pointer; outline-offset: 1px;" aria-label="Speckled Fig"></button>
+                    <button style="width: 20px; height: 20px; border-radius: 50%; background: #c96f4a; border: 1px solid transparent; cursor: pointer;" aria-label="Terracotta Red"></button>
+                    <button style="width: 20px; height: 20px; border-radius: 50%; background: #16735b; border: 1px solid transparent; cursor: pointer;" aria-label="Forest Green"></button>
+                    <button style="width: 20px; height: 20px; border-radius: 50%; background: #d8d3c8; border: 1px solid transparent; cursor: pointer;" aria-label="Oatmeal White"></button>
+                  </div>
+                </div>
+
+                <!-- Capacity Options -->
+                <div>
+                  <span style="display: block; font-size: 9px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--soft); margin-bottom: 4px;">Size</span>
+                  <div style="display: flex; gap: 6px;">
+                    <span style="padding: 3px 9px; font-size: 10px; font-weight: 600; border: 1.5px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink);">12 oz</span>
+                    <span style="padding: 3px 9px; font-size: 10px; font-weight: 500; border: 1px solid var(--hair); border-radius: 6px; background: var(--ground); color: var(--soft);">16 oz (+$4)</span>
+                  </div>
+                </div>
+
+                <!-- Short Description -->
+                <p style="font-size: 10.5px; color: var(--soft); line-height: 1.35; margin: 1px 0;">
+                  Crafted on the wheel with high-fire clay. Dishwasher & microwave safe.
+                </p>
+
+                <!-- Wallet Pay Stack -->
+                <div class="pay-stack" style="margin-top: 2px;">
+                  <button class="wallet-btn-full apple" type="button" aria-label="Pay with Apple Pay">
+                    <span class="ap-content">
+                      <svg viewBox="0 0 140 40" role="img" aria-label="Apple Pay" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="#fff" d="M15.5 20.2c0-3.2 2.6-4.8 2.7-4.9-1.5-2.2-3.8-2.5-4.6-2.5-2-.2-3.8 1.1-4.8 1.1-1 0-2.5-1.1-4.1-1.1-2.1 0-4.1 1.2-5.2 3.1-2.2 3.8-.6 9.4 1.6 12.5 1.1 1.5 2.3 3.2 4 3.1 1.6-.1 2.2-1 4.1-1s2.5 1 4.1 1c1.7 0 2.8-1.5 3.8-3 1.2-1.8 1.7-3.5 1.7-3.6-.1 0-3.3-1.3-3.3-5.1zM12.4 8.9c.9-1.1 1.5-2.6 1.3-4.1-1.3.1-2.8.9-3.7 1.9-.8.9-1.5 2.4-1.3 3.9 1.4.1 2.8-.6 3.7-1.7z"/>
+                        <text x="32" y="27" fill="#fff" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.3">Pay</text>
+                      </svg>
+                    </span>
+                  </button>
+                  <button class="wallet-btn-full google" type="button" aria-label="Pay with Google Pay">
+                    <svg viewBox="0 0 140 40" role="img" aria-label="Google Pay" xmlns="http://www.w3.org/2000/svg">
+                      <path fill="#4285F4" d="M22.4 20.4c0-.7-.06-1.36-.18-2H14v3.8h4.74c-.2 1.1-.82 2.04-1.76 2.66v2.2h2.84c1.66-1.54 2.58-3.8 2.58-6.66z"/>
+                      <path fill="#34A853" d="M14 28.5c2.34 0 4.3-.78 5.74-2.1l-2.84-2.2c-.78.52-1.78.82-2.9.82-2.24 0-4.14-1.5-4.82-3.54H6.24v2.28C7.66 26.6 10.6 28.5 14 28.5z"/>
+                      <path fill="#FBBC05" d="M9.18 21.48c-.18-.52-.28-1.08-.28-1.66s.1-1.14.28-1.66v-2.28H6.24C5.66 17.04 5.34 18.38 5.34 19.82s.32 2.78.9 3.94l2.94-2.28z"/>
+                      <path fill="#EA4335" d="M14 11.14c1.26 0 2.4.44 3.3 1.28l2.46-2.46C18.28 8.56 16.32 7.7 14 7.7c-3.4 0-6.34 1.9-7.76 4.74l2.94 2.28c.68-2.04 2.58-3.58 4.82-3.58z"/>
+                      <text x="32" y="27" fill="#3c4043" font-family="'Google Sans', 'Product Sans', Helvetica, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="-0.2">Pay</text>
+                    </svg>
+                  </button>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 5: COMPARE -->
+  <section class="panel-compare" id="compare">
+    <div class="wrap">
+      <div class="compare-head reveal">
+        <span class="panel-eyebrow">Compare</span>
+        <h2 class="compare-h">How EdgeForge stacks up against Shopify Starter.</h2>
+        <p class="compare-lede">Shopify Starter is a real option for social selling — this is where EdgeForge is built differently, for in-person and market selling.</p>
+      </div>
+
+      <div class="compare-table-wrap reveal" style="--d:.1s">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">&nbsp;</th>
+              <th scope="col" class="col-brand">EdgeForge Works</th>
+              <th scope="col">Shopify Starter</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Monthly cost</th>
+              <td class="hl">$0 to start</td>
+              <td>$5/mo</td>
+            </tr>
+            <tr>
+              <th scope="row">Card payment fee</th>
+              <td>5% + $0.30 per sale</td>
+              <td>5% per sale (Shopify Payments)</td>
+            </tr>
+            <tr>
+              <th scope="row">In-person / market selling</th>
+              <td class="hl">Built-in: print-and-scan QR price tags, self-checkout, live cart sync</td>
+              <td>Not core to Starter — physical selling needs Shopify POS or the Buy Button added separately</td>
+            </tr>
+            <tr>
+              <th scope="row">Embeddable checkout</th>
+              <td class="hl">One snippet, any website</td>
+              <td>Available via Shopify's Buy Button</td>
+            </tr>
+            <tr>
+              <th scope="row">Existing Etsy shop</th>
+              <td class="hl">Free one-click import of your listings</td>
+              <td>No native Etsy import</td>
+            </tr>
+            <tr>
+              <th scope="row">Full online storefront</th>
+              <td>Not the focus — EdgeForge is checkout, not a storefront builder</td>
+              <td>Needs Shopify Basic ($39/mo, or $29/mo billed yearly) or higher</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="compare-foot">
+        <span>Shopify pricing shown as published at time of writing.</span>
+        <a href="https://www.shopify.com/pricing" target="_blank" rel="noopener">See Shopify's current pricing →</a>
+      </p>
+
+      <div class="compare-etsy reveal" style="--d:.15s">
+        <div>
+          <div class="compare-etsy-title">Already selling on Etsy?</div>
+          <p class="compare-etsy-desc">Import your existing listings free and start selling the same catalog at your next market, no re-entry required.</p>
+        </div>
+        <a class="btn btn-primary" href="/signup">Import from Etsy <span class="arr">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 6: FINAL CTA -->
+  <section class="panel-cta" id="final-cta" aria-label="Get started">
+    <div class="wrap">
+      <span class="payoff-eyebrow reveal" style="justify-content:center">Ready when you are</span>
+      <h2 class="cta-h reveal" style="--d:.1s">Turn your next sale into a checkout.</h2>
+      <p class="cta-lede reveal" style="--d:.15s">Add your first product and generate a QR code in under two minutes.</p>
+      <div class="cta-actions reveal" style="--d:.2s">
+        <a class="btn btn-payoff btn-lg" href="/signup">Start free <span class="arr">→</span></a>
+      </div>
+      <p class="cta-note reveal" style="--d:.25s">No credit card required · No card reader · No monthly fee</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <a class="footer-brand brand" href="#top" aria-label="EdgeForge Works home">
+          <svg class="brand-mark" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M4 14V6C4 4.89543 4.89543 4 6 4H14" stroke="#141414" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M32 22V30C32 31.1046 31.1046 32 30 32H22" stroke="#141414" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="13" y="13" width="10" height="10" rx="2.5" fill="#f05a3c"/>
+          </svg>
+          <span class="brand-name">edgeforge<span>.works</span></span>
+        </a>
+        <p class="footer-tag">QR point of sale for market vendors and makers. Scan, pay, sold — while you keep working the crowd.</p>
+      </div>
+      <div>
+        <div class="footer-col-h">Product</div>
+        <div class="footer-links">
+          <a href="#panel-3">How it works</a>
+          <a href="#sell-anywhere">Sell anywhere</a>
+          <a href="#compare">Compare to Shopify</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-h">Account</div>
+        <div class="footer-links">
+          <a href="/signup">Start free</a>
+          <a href="/login">Vendor login</a>
+          <a href="/faq">FAQ</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-h">Legal</div>
+        <div class="footer-links">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms of service</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-legal">© 2026 EdgeForge Works. Available in English and Spanish. Apple Pay, Google Pay, Etsy, and Shopify are trademarks of their respective owners; EdgeForge Works is not affiliated with or endorsed by any of them.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  window.scrollTo(0, 0);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function qrInto(svg, seed){
+    if(!svg) return;
+    const n = 21, s = 100 / n;
+    svg.setAttribute("viewBox","0 0 100 100");
+    const rnd = (i,j) => {
+      let x = (i*374761393 + j*668265263 + seed*974711) | 0;
+      x = Math.imul(x ^ (x >>> 13), 1274126177);
+      x ^= x >>> 16;
+      return (x >>> 0) / 4294967295;
+    };
+    const inFinder = (i,j) => (i<7&&j<7)||(i<7&&j>=n-7)||(i>=n-7&&j<7);
+    const finderDark = (i,j) => {
+      const li = i<7 ? i : i-(n-7), lj = j<7 ? j : j-(n-7);
+      return li===0||li===6||lj===0||lj===6||(li>=2&&li<=4&&lj>=2&&lj<=4);
+    };
+    let frag = "";
+    for(let i=0;i<n;i++) for(let j=0;j<n;j++){
+      const dark = inFinder(i,j) ? finderDark(i,j) : rnd(i,j) > .52;
+      if(dark) frag += '<rect x="'+(j*s).toFixed(2)+'" y="'+(i*s).toFixed(2)+'" width="'+(s*.94).toFixed(2)+'" height="'+(s*.94).toFixed(2)+'"/>';
+    }
+    svg.innerHTML = frag;
+  }
+  qrInto(document.getElementById("heroQR"), 7);
+  qrInto(document.getElementById("tagQR"), 21);
+  qrInto(document.getElementById("stepQR"), 21);
+  qrInto(document.getElementById("miniQR"), 21);
+
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: .12, rootMargin: "0px 0px -4% 0px" });
+  document.querySelectorAll(".reveal,.reveal-r").forEach(el => io.observe(el));
+
+  const demo = document.getElementById("demo");
+  const miniDemo = document.getElementById("mini-demo");
+  const SEQ = [["scan",1700],["cart",1250],["paid",2100]];
+  function runDemo(i){
+    const [state, dur] = SEQ[i];
+    demo.dataset.state = state;
+    setTimeout(() => runDemo((i+1) % SEQ.length), dur);
+  }
+  function runMiniDemo(i){
+    const [state, dur] = SEQ[i];
+    miniDemo.dataset.state = state;
+    setTimeout(() => runMiniDemo((i+1) % SEQ.length), dur);
+  }
+  if(demo){
+    if(reduced){ demo.dataset.state = "paid"; }
+    else { runDemo(0); }
+  }
+  if(miniDemo){
+    if(reduced){ miniDemo.dataset.state = "paid"; }
+    else { runMiniDemo(0); }
+  }
+
+  const payoffScreen = document.getElementById("payoffScreen");
+  function payoffCycle(){
+    payoffScreen.classList.remove("play");
+    void payoffScreen.offsetWidth;
+    payoffScreen.classList.add("play");
+  }
+  if(payoffScreen){
+    if(reduced){ payoffScreen.classList.add("play"); }
+    else{ payoffCycle(); setInterval(payoffCycle, 4600); }
+  }
+
+  const hint = document.querySelector(".scroll-hint:not(.on-payoff)");
+  const payHint = document.getElementById("payoffHint");
+  const runwayRef = document.querySelector(".lift-runway");
+  if(hint){
+    const hintTick = () => {
+      hint.style.opacity = scrollY > 40 ? "0" : "1";
+      if(payHint && runwayRef){
+        const hh = document.querySelector(".hero").offsetHeight;
+        const start = hh - 60;
+        const end   = runwayRef.offsetTop + runwayRef.offsetHeight - 80;
+        payHint.style.opacity = (scrollY > start && scrollY < end) ? "1" : "0";
+      }
+    };
+    addEventListener("scroll", hintTick, {passive:true});
+    hintTick();
+  }
+
+  const phoneWrap = document.getElementById("payoffPhoneWrap");
+  const heroEl = document.querySelector(".hero");
+  let heroH = heroEl ? heroEl.offsetHeight : innerHeight;
+  addEventListener("resize", () => { heroH = heroEl ? heroEl.offsetHeight : innerHeight; });
+  let raf = null;
+  function update(){
+    raf = null;
+    if(!phoneWrap) return;
+    if(reduced){
+      phoneWrap.style.transform = "";
+      phoneWrap.style.opacity = "";
+      return;
+    }
+    const p = Math.min(1, scrollY / heroH);
+    const e = 1 - Math.pow(1 - p, 3);
+    phoneWrap.style.transform = "translateX(" + ((1 - e) * 55).toFixed(3) + "vw)";
+    phoneWrap.style.opacity = (0.5 + 0.5 * e).toFixed(3);
+  }
+  function onScroll(){ if(!raf) raf = requestAnimationFrame(update); }
+  addEventListener("scroll", onScroll, { passive:true });
+  addEventListener("resize", onScroll);
+  update();
+
+  const stepsEl = document.getElementById("steps");
+  let dealA = null, dealB = null;
+  function dealSteps(){
+    if(!stepsEl) return;
+    clearTimeout(dealA); clearTimeout(dealB);
+    stepsEl.classList.add("in");
+    dealA = setTimeout(() => stepsEl.classList.add("d2","f2"), 140);
+    dealB = setTimeout(() => stepsEl.classList.add("d3","f3"), 560);
+  }
+  if(stepsEl){
+    if(reduced){
+      stepsEl.classList.add("in","d2","d3","f2","f3");
+    } else {
+      new IntersectionObserver(es => es.forEach(e => {
+        if(e.isIntersecting){
+          dealSteps();
+        } else {
+          clearTimeout(dealA); clearTimeout(dealB);
+          stepsEl.classList.remove("in","d2","d3","f2","f3");
+        }
+      }), { threshold: .15 }).observe(stepsEl);
+    }
+  }
+
+  // Step Card Interactivity
+  const indicator = document.getElementById("stepIndicator");
+  const indicatorText = document.getElementById("indicatorText");
+  const stepCards = document.querySelectorAll(".step-card");
+  const indicatorMessages = ["Start Here", "See Results", "Scan & Buy"];
+  let currentStep = 1;
+  let isAnimating = false;
+
+  function positionIndicator(stepNum) {
+    const card = document.querySelector(`.step-card.s${stepNum}`);
+    if (!card || !indicator) return;
+    const rect = card.getBoundingClientRect();
+    const parentRect = stepsEl.getBoundingClientRect();
+    const topOffset = rect.top - parentRect.top - 80;
+    indicator.style.top = topOffset + "px";
+    indicator.style.left = (rect.left - parentRect.left + rect.width / 2) + "px";
+    indicatorText.textContent = indicatorMessages[stepNum - 1];
+  }
+
+  function showIndicator() {
+    if (indicator) {
+      positionIndicator(currentStep);
+      indicator.classList.add("active");
+    }
+  }
+
+  // Modal functionality
+  const modalOverlay = document.createElement('div');
+  modalOverlay.id = 'modalOverlay';
+  modalOverlay.className = 'modal-hidden';
+  modalOverlay.innerHTML = '<iframe id="modalFrame" style="width:90%;max-width:600px;height:90vh;border:none;border-radius:12px;"></iframe>';
+  document.body.insertBefore(modalOverlay, document.body.firstChild);
+
+  const style = document.createElement('style');
+  style.textContent = `
+    #modalOverlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);
+      display:flex;justify-content:center;align-items:center;z-index:1000;opacity:0;
+      pointer-events:none;transition:opacity .3s ease}
+    #modalOverlay.modal-visible{opacity:1;pointer-events:auto}
+  `;
+  document.head.appendChild(style);
+
+  let closeTimer = null;
+  const modalFrame = document.getElementById('modalFrame');
+
+  function openModal(url, autoCloseDelay = null) {
+    isAnimating = true;
+    clearTimeout(closeTimer);
+    modalFrame.src = url;
+    modalOverlay.classList.add('modal-visible');
+
+    if (autoCloseDelay) {
+      closeTimer = setTimeout(() => {
+        closeModal();
+      }, autoCloseDelay);
+    }
+  }
+
+  function closeModal() {
+    clearTimeout(closeTimer);
+    modalOverlay.classList.remove('modal-visible');
+    modalFrame.src = '';
+    isAnimating = false;
+
+    setTimeout(() => {
+      if (currentStep < 3) {
+        currentStep++;
+      } else {
+        currentStep = 1;
+      }
+      positionIndicator(currentStep);
+    }, 300);
+  }
+
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) {
+      closeModal();
+    }
+  });
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.action === 'closeModal') {
+      closeModal();
+    }
+  });
+
+  stepCards.forEach((card, idx) => {
+    card.style.cursor = 'pointer';
+    card.addEventListener("click", () => {
+      if (isAnimating) return;
+      const stepNum = idx + 1;
+      if (stepNum === currentStep) {
+        if (stepNum === 1) {
+          openModal('https://edgeforge.works/demo/step-1.html', 4000);
+        } else if (stepNum === 2) {
+          openModal('https://edgeforge.works/demo/step-2.html', 3000);
+        } else if (stepNum === 3) {
+          openModal('https://edgeforge.works/demo/retail-tag.html');
+        }
+      }
+    });
+  });
+
+  // Show indicator when steps section comes into view
+  if (stepsEl) {
+    new IntersectionObserver(es => {
+      es.forEach(e => {
+        if (e.isIntersecting && !indicator.classList.contains("active")) {
+          showIndicator();
+        }
+      });
+    }, { threshold: .15 }).observe(stepsEl);
+  }
+
+  window.addEventListener("resize", () => {
+    if (indicator && indicator.classList.contains("active")) {
+      positionIndicator(currentStep);
+    }
+  });
+})();
+</script>
+</body>
+</html>

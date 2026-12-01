@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price Tag Test</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100vh; }
+  body {
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  #phone-frame {
+    width: 375px;
+    height: 812px;
+    background: white;
+    border-radius: 50px;
+    padding: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.8);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #phone-frame::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 28px;
+    background: #000;
+    border-radius: 0 0 20px 20px;
+    z-index: 10;
+  }
+
+  .content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .price-tag {
+    background: #fff8f0;
+    border: 3px solid #d4b896;
+    width: 220px;
+    padding: 16px 14px 20px 14px;
+    text-align: center;
+    position: relative;
+  }
+
+  /* Diagonal corners */
+  .price-tag::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-left: 18px solid transparent;
+    border-top: 18px solid #f5f5f5;
+  }
+
+  .price-tag::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-right: 18px solid transparent;
+    border-bottom: 18px solid #f5f5f5;
+  }
+
+  .product-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: #666;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .price {
+    font-size: 48px;
+    font-weight: 900;
+    color: #1a1a1a;
+    margin: 12px 0;
+    line-height: 1;
+  }
+
+  .qr-box {
+    background: white;
+    border: 1px solid #ddd;
+    padding: 8px;
+    margin: 12px 0 8px 0;
+  }
+
+  .qr-box svg {
+    width: 120px;
+    height: 120px;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .scan-text {
+    font-size: 9px;
+    color: #999;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div id="phone-frame">
+  <div class="content">
+    <div class="price-tag">
+      <div class="product-name">Laser Engraved</div>
+      <div class="product-name">Walnut Plaque</div>
+
+      <div class="price">$49.99</div>
+
+      <div class="qr-box">
+        <svg viewBox="0 0 200 200">
+          <rect fill="white" width="200" height="200"/>
+          <rect fill="black" x="20" y="20" width="160" height="160" opacity="0.15"/>
+          <text x="100" y="105" text-anchor="middle" font-size="12" fill="#999">Scan</text>
+        </svg>
+      </div>
+
+      <div class="scan-text">Scan code to checkout</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
